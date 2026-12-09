@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>避難の盤 — 地点の盤 v0.1（準備中）</title>
+<meta name="description" content="指定緊急避難場所・標高・浸水想定区域などの公的データのみを表示する盤。遊びの式は一切使わない。準備中。">
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --text:#e8e6e1; --muted:#9aa0aa;
+    --safe:#4fb3a9; --safe-soft:#18302e; --warn:#e0b25c; --link:#4fb3a9;
+  }
+  @media (prefers-color-scheme: light){
+    :root:not([data-theme="dark"]){
+      --bg:#fafaf7; --panel:#ffffff; --line:#d8d6cf; --text:#1a1a1f; --muted:#5a5f6a;
+      --safe:#2d7e74; --safe-soft:#e3f1ee; --warn:#8a6418; --link:#2d7e74;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --text:#e8e6e1; --muted:#9aa0aa;
+    --safe:#4fb3a9; --safe-soft:#18302e; --warn:#e0b25c; --link:#4fb3a9;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;line-height:1.75}
+  main{max-width:900px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:1.5rem;margin:0 0 4px}
+  h2{font-size:1.1rem;margin:0 0 10px}
+  .back{color:var(--muted);font-size:.9rem;display:inline-block;margin-bottom:12px}
+  .back a{color:var(--link)}
+  .lead{color:var(--muted);margin:0 0 20px}
+  .panel{background:var(--safe-soft);border:1px solid #2c5a55;border-radius:12px;padding:18px;margin-bottom:16px}
+  .panel.plain{background:var(--panel);border-color:var(--line)}
+  .soon{color:var(--safe);font-weight:700;font-size:1.1rem;margin:4px 0 12px}
+  ul{margin:4px 0 4px 16px;padding:0} li{margin:3px 0;font-size:.92rem}
+  .caution{border:1px solid #5a4a2a;background:rgba(224,178,92,0.08);border-radius:12px;padding:12px;font-size:.88rem;margin-top:14px}
+  .caution h3{margin:0 0 6px;font-size:.95rem;color:var(--warn)}
+  .caution p{margin:4px 0}
+  blockquote.notice{margin:8px 0;padding:6px 12px;border-left:3px solid var(--warn);background:rgba(224,178,92,0.04);font-size:.92rem}
+  blockquote.notice p{margin:4px 0}
+  .sources{font-size:.82rem;color:var(--muted);line-height:1.6}
+  .sources a{color:var(--link)}
+  footer{color:var(--muted);font-size:.78rem;margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+  a{color:var(--link)}
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="index.html">← トップへ戻る</a></p>
+  <h1>避難の盤</h1>
+  <p class="lead">公的データのみを表示する盤です。遊びの式は一切使いません。</p>
+
+  <section class="panel">
+    <p class="soon">準備中</p>
+    <h2>これから載せる予定の層</h2>
+    <ul>
+      <li>指定緊急避難場所（国土地理院のオープンデータ）</li>
+      <li>標高・海抜ゼロメートル地帯（国土地理院の標高データ）</li>
+      <li>浸水想定区域・土砂災害警戒区域（ハザードマップポータルサイト、利用条件を確認してから）</li>
+    </ul>
+    <h2>この盤でやらないこと</h2>
+    <ul>
+      <li>遊びの層（レイライン・鬼門・月齢・黄金角など）を同じ地図に載せること</li>
+      <li>「区域外だから安全」「ここは安全」という表示</li>
+      <li>避難先への道案内・到着の報酬・制限時間</li>
+    </ul>
+    <h2>この盤の方針</h2>
+    <ul>
+      <li>必ず「出典」「データの取得日」「最新の情報は市区町村で確認」を表示する</li>
+      <li>計算で行うのは「近い避難場所の一覧」「その場所の標高」「その災害の種類に対応しているか」の整理まで</li>
+      <li>「進化」させるのを表示の分かりやすさに限る（遊びの盤は式ごと改造可、本盤は改造しない）</li>
+    </ul>
+  </section>
+
+  <section class="caution">
+    <h3>注意書き</h3>
+    <blockquote class="notice">
+      <p>この盤は国土地理院などの公的データを表示する予定です（取得日：準備中のため未取得）。想定区域の外でも災害は起こります。避難の判断は、お住まいの市区町村の最新の情報に従ってください。</p>
+    </blockquote>
+  </section>
+
+  <section class="panel plain sources">
+    <h2>予定している出典</h2>
+    <ul>
+      <li><a href="https://www.gsi.go.jp/bousaichiri/hinanbasho.html" target="_blank" rel="noopener noreferrer">国土地理院「指定緊急避難場所」</a>（利用条件：測量法・国土地理院利用規約）</li>
+      <li><a href="https://maps.gsi.go.jp/development/elevation.html" target="_blank" rel="noopener noreferrer">国土地理院「標高を調べる」API</a>（利用条件：同上）</li>
+      <li><a href="https://disaportal.gsi.go.jp/" target="_blank" rel="noopener noreferrer">ハザードマップポータルサイト</a>（利用条件を確認してから）</li>
+    </ul>
+    <p>データの実装は、利用条件の確認が済んでから始めます。</p>
+  </section>
+
+  <footer>
+    避難の盤 v0.1（準備中）／ 計算はすべてこのページの中で行う予定です。位置情報は端末の外に送りません。
+  </footer>
+</main>
+</body>
+</html>

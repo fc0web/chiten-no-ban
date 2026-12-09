@@ -1,0 +1,109 @@
+{
+  "version": "v0.1",
+  "updated": "2026-12-10",
+  "coord_datum": "WGS84",
+  "coord_precision_note": "緯度経度は小数第 4 位（約 11 m）で丸めた概算値。宗教施設・自然地形・遺跡の代表点を示すもので、建物の正面や境内の中心点を特定するものではありません。",
+  "inclusion_policy": "神社・寺・遺跡・自然地形などの公的・公共の場所のみ。企業のビル・個人の家・立入禁止区域・心霊スポットの正確な位置は載せない。",
+  "sources": {
+    "osm": "OpenStreetMap contributors (ODbL)",
+    "wikipedia_ja_cc_by_sa": "Wikipedia 日本語版（CC BY-SA 4.0）",
+    "gsi": "国土地理院 地理院地図（利用規約：測量法・国土地理院利用規約）"
+  },
+  "spots": [
+    {
+      "name": "恐山菩提寺",
+      "lat": 41.3275, "lng": 141.0897,
+      "category": "寺",
+      "country": "JP",
+      "source": "Wikipedia 日本語版「恐山」の座標（CC BY-SA 4.0）+ OpenStreetMap で位置を参照（ODbL）"
+    },
+    {
+      "name": "出雲大社",
+      "lat": 35.4019, "lng": 132.6852,
+      "category": "神社",
+      "country": "JP",
+      "source": "Wikipedia 日本語版「出雲大社」の座標（CC BY-SA 4.0）+ OpenStreetMap（ODbL）"
+    },
+    {
+      "name": "伊勢神宮 内宮",
+      "lat": 34.4550, "lng": 136.7255,
+      "category": "神社",
+      "country": "JP",
+      "source": "Wikipedia 日本語版「伊勢神宮」皇大神宮の座標（CC BY-SA 4.0）+ OpenStreetMap（ODbL）"
+    },
+    {
+      "name": "富士山",
+      "lat": 35.3606, "lng": 138.7274,
+      "category": "自然地形",
+      "country": "JP",
+      "source": "国土地理院 地理院地図「富士山」剣ヶ峰の座標 + Wikipedia 日本語版（CC BY-SA 4.0）"
+    },
+    {
+      "name": "高野山 奥之院",
+      "lat": 34.2187, "lng": 135.6000,
+      "category": "寺",
+      "country": "JP",
+      "source": "Wikipedia 日本語版「奥之院 (高野山)」の座標（CC BY-SA 4.0）+ OpenStreetMap（ODbL）"
+    },
+    {
+      "name": "平将門の首塚",
+      "lat": 35.6869, "lng": 139.7633,
+      "category": "碑",
+      "country": "JP",
+      "source": "Wikipedia 日本語版「将門塚」の座標（CC BY-SA 4.0）+ OpenStreetMap（ODbL）。千代田区大手町の公道脇にある史跡。"
+    },
+    {
+      "name": "明治神宮",
+      "lat": 35.6764, "lng": 139.6993,
+      "category": "神社",
+      "country": "JP",
+      "source": "Wikipedia 日本語版「明治神宮」の座標（CC BY-SA 4.0）+ OpenStreetMap（ODbL）"
+    },
+    {
+      "name": "伏見稲荷大社",
+      "lat": 34.9671, "lng": 135.7727,
+      "category": "神社",
+      "country": "JP",
+      "source": "Wikipedia 日本語版「伏見稲荷大社」の座標（CC BY-SA 4.0）+ OpenStreetMap（ODbL）"
+    },
+    {
+      "name": "大神神社",
+      "lat": 34.5294, "lng": 135.8532,
+      "category": "神社",
+      "country": "JP",
+      "source": "Wikipedia 日本語版「大神神社」の座標（CC BY-SA 4.0）+ OpenStreetMap（ODbL）"
+    },
+    {
+      "name": "厳島神社",
+      "lat": 34.2959, "lng": 132.3198,
+      "category": "神社",
+      "country": "JP",
+      "source": "Wikipedia 日本語版「厳島神社」の座標（CC BY-SA 4.0）+ OpenStreetMap（ODbL）。世界遺産。"
+    },
+    {
+      "name": "ストーンヘンジ",
+      "lat": 51.1789, "lng": -1.8262,
+      "category": "遺跡",
+      "country": "GB",
+      "source": "Wikipedia 日本語版「ストーンヘンジ」の座標（CC BY-SA 4.0）+ OpenStreetMap（ODbL）。世界遺産。"
+    },
+    {
+      "name": "ギザの大ピラミッド",
+      "lat": 29.9792, "lng": 31.1342,
+      "category": "遺跡",
+      "country": "EG",
+      "source": "Wikipedia 日本語版「ギザの大ピラミッド」の座標（CC BY-SA 4.0）+ OpenStreetMap（ODbL）。世界遺産。"
+    }
+  ],
+  "excluded": [
+    {
+      "name": "エリア51",
+      "reason": "米国空軍の立入禁止軍事施設。公的・公共の場所ではなく、位置を遊びの層に載せる方針と合わないため見本 v0 から除外。"
+    }
+  ],
+  "notes": [
+    "心霊スポット（廃墟・トンネルなど）の正確な位置は本盤には載せません。",
+    "各名所の正確な座標が必要な場合は、公式 site または国土地理院地図でご確認ください。",
+    "座標は WGS84 を使用。日本の地理院地図は JGD2011 ですが、本盤の用途（km 単位の概算距離）では WGS84 と実質同じです。"
+  ]
+}

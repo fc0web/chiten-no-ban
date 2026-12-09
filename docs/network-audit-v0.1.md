@@ -1,0 +1,50 @@
+# 通信記録 — 地点の盤 v0.1 (2026-12-10)
+
+## 位置情報 (GPS) の扱い
+
+- `navigator.geolocation.getCurrentPosition` で取得した緯度経度は、
+  コールバック内で `compute(lat, lng)` に渡され、JS 変数 → DOM 更新 → 地図マーカー更新 のみで完結。
+- **GPS 座標は fetch / XHR / sendBeacon / WebSocket / img src などで外部に送られていない** (grep 実測)。
+- geolocation 利用は任意。既定の地点 (東京駅ほか) や緯度経度の手入力でも使える。
+
+## 外部 fetch の全件 (grep + コードレビュー)
+
+| 向き先 | 方式 | 内容 | 位置情報漏洩 |
+|-------|------|------|-------------|
+| `cdnjs.cloudflare.com/.../leaflet.min.css` | `<link rel="stylesheet">` | 地図ライブラリの CSS | なし (IP アドレスのみ) |
+| `cdnjs.cloudflare.com/.../leaflet.min.js` | `<script src>` SRI 付 | 地図ライブラリの JS | なし (IP アドレスのみ) |
+| `cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.min.js` | `<script src>` SRI 付 | 月齢計算ライブラリ | なし (IP アドレスのみ) |
+| `tile.openstreetmap.org/{z}/{x}/{y}.png` | `<img>` (Leaflet 内部) | 地図タイル画像 | **表示域の tile x/y/z を送る (GPS ではなく地図の表示中心)** |
+| `data/spots.json` | `fetch` | 名所座標の JSON (同一オリジン) | なし (サーバーへ出ない) |
+
+## 「位置情報が外へ送られていない」の線引き
+
+- **送られていないもの**: 利用者の GPS から取得した正確な緯度経度、入力欄に打ち込んだ緯度経度の値そのもの、現在地の時刻。
+- **送られるもの**: 地図を表示するために必要なタイルの x/y/z 座標 (= 画面に映す範囲)。利用者の GPS ではなく、Leaflet が描画する地図中心のタイル識別子。利用者が自宅を起点に選ぶと、その近辺のタイルが自動で読まれるので、「おおよその表示域が OSM に伝わる」ことは不可避。これは地図を使うすべての Leaflet + OSM 設置で同じ。
+- アクセス解析 (Google Analytics、Cloudflare Web Analytics) は追加していない。
+
+## 外部リンク (アンカーのみ、自動 fetch なし)
+
+- `openstreetmap.org/copyright` — 著作権ページ (ライセンス表示用)
+- `openstreetmap.org/?mlat=...` — 計算した地点を外部地図で開くリンク (クリック時のみ、新規タブ)
+- `leafletjs.com` / `github.com/mourner/suncalc` — ライブラリ紹介リンク
+- `operations.osmfoundation.org/policies/tiles/` — タイル利用方針
+- `github.com/fc0web/chiten-no-ban` — 本盤のリポジトリ
+- `www.gsi.go.jp/...`, `disaportal.gsi.go.jp/` — 避難の盤準備中ページの出典予告リンク
+
+## grep 検査コマンド (再現可能)
+
+```bash
+# 外部送信 pattern
+grep -nE "fetch\(|XMLHttpRequest|sendBeacon|axios|navigator\.connection|\.post\(|WebSocket|EventSource" *.html
+# 外部 URL 一覧
+grep -nhoE "https?://[a-zA-Z0-9./?=&+#_-]+" *.html data/*.json | sort -u
+# geolocation 利用個所
+grep -nE "geolocation|navigator\.geolocation|getCurrentPosition" *.html
+```
+
+## 結論
+
+- 利用者の GPS は端末の外に出ていない (grep + コードレビュー実測)。
+- 地図タイルの fetch で表示域は OSM に伝わる。この性質を本注意書きに書き、OSM の利用方針を全ページにリンクした。
+- アクセス解析なし・ログインなし・有料 API なし の方針は守れている。

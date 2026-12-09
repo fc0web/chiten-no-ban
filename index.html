@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>地点の盤 — 藤本版ランドノーティカ v0.1</title>
+<meta name="description" content="数学・科学・民俗の式で地点を決め、その場所と式の根拠を地図の上で眺める「机上の探検」の盤。遊びの盤と避難の盤を分けて並べる。">
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --text:#e8e6e1; --muted:#9aa0aa;
+    --play:#b48cff; --play-soft:#2a2140; --safe:#4fb3a9; --safe-soft:#18302e; --warn:#e0b25c;
+    --link:#b48cff;
+  }
+  @media (prefers-color-scheme: light){
+    :root:not([data-theme="dark"]){
+      --bg:#fafaf7; --panel:#ffffff; --line:#d8d6cf; --text:#1a1a1f; --muted:#5a5f6a;
+      --play:#6b3fb8; --play-soft:#efe7ff; --safe:#2d7e74; --safe-soft:#e3f1ee; --warn:#8a6418;
+      --link:#6b3fb8;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --text:#e8e6e1; --muted:#9aa0aa;
+    --play:#b48cff; --play-soft:#2a2140; --safe:#4fb3a9; --safe-soft:#18302e; --warn:#e0b25c;
+    --link:#b48cff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;line-height:1.75}
+  main{max-width:960px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:1.6rem;margin:0 0 4px;letter-spacing:.04em}
+  h2{font-size:1.15rem;margin:0 0 10px}
+  .lead{color:var(--muted);margin:0 0 24px}
+  .gates{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px}
+  .gate{border:1px solid var(--line);border-radius:12px;padding:16px;text-decoration:none;color:inherit;display:block}
+  .gate.play{background:var(--play-soft);border-color:#4a3a6e}
+  .gate.safe{background:var(--safe-soft);border-color:#2c5a55}
+  .gate:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(0,0,0,0.15)}
+  .gate h2{display:flex;align-items:center;gap:8px}
+  .tag{font-size:.72rem;padding:2px 8px;border-radius:99px;border:1px solid currentColor}
+  .play .tag{color:var(--play)} .safe .tag{color:var(--safe)}
+  .gate p{margin:6px 0;font-size:.92rem}
+  .gate .soon{color:var(--muted);font-size:.85rem}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+  .caution{border:1px solid #5a4a2a;background:rgba(224,178,92,0.08);border-radius:12px;padding:14px;font-size:.88rem;margin-bottom:16px}
+  .caution h3{margin:0 0 6px;font-size:.95rem;color:var(--warn)}
+  .caution p{margin:4px 0}
+  blockquote.notice{margin:8px 0;padding:6px 12px;border-left:3px solid var(--warn);background:rgba(224,178,92,0.04);font-size:.92rem}
+  blockquote.notice p{margin:4px 0}
+  .sources{font-size:.82rem;color:var(--muted);line-height:1.6}
+  .sources a{color:var(--link)}
+  footer{color:var(--muted);font-size:.78rem;margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+  a{color:var(--link)}
+  @media (max-width:720px){.gates{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <h1>地点の盤</h1>
+  <p class="lead">藤本版ランドノーティカ v0.1 ／ 数学・科学・民俗の式で地点を決め、その場所と式の根拠を地図の上で眺める「机上の探検」の盤。</p>
+
+  <nav class="gates" aria-label="2 つの盤の入口">
+    <a class="gate play" href="asobi.html">
+      <h2>遊びの盤 <span class="tag">作者の遊びの式</span></h2>
+      <p>異界の入口・霊の集まる場所・異次元の狭間を、レイライン・鬼門・月齢・黄金角などの式で「決めて」みる盤です。</p>
+      <p>式はすべて公開します。試した式の数と、名所に当たった数を並べて見せます。</p>
+    </a>
+    <a class="gate safe" href="hinan.html">
+      <h2>避難の盤 <span class="tag">公的データのみ</span></h2>
+      <p>指定緊急避難場所・標高・浸水想定区域など、国土地理院などの公的データだけを表示する盤です。</p>
+      <p>遊びの式は一切使いません。</p>
+      <p class="soon">準備中</p>
+    </a>
+  </nav>
+
+  <section class="caution" aria-labelledby="notice-heading">
+    <h3 id="notice-heading">注意書き</h3>
+    <blockquote class="notice" aria-label="遊びの盤への注意">
+      <p><strong>遊びの盤</strong></p>
+      <p>この盤の地点は、作者が決めた遊びの式で出したものです。霊・異界・異次元の存在を示すものではありません。現地へ行くことを勧めるものでもありません。私有地・立入禁止区域・危険な場所には立ち入らないでください。</p>
+    </blockquote>
+    <blockquote class="notice" aria-label="避難の盤への注意">
+      <p><strong>避難の盤</strong></p>
+      <p>この盤は国土地理院などの公的データを表示しています（取得日：準備中の盤のため未取得）。想定区域の外でも災害は起こります。避難の判断は、お住まいの市区町村の最新の情報に従ってください。</p>
+    </blockquote>
+    <blockquote class="notice" aria-label="位置情報の扱い">
+      <p><strong>位置情報</strong></p>
+      <p>現在地は、お使いの端末の中で計算に使うだけです。どこにも送信・保存しません。</p>
+    </blockquote>
+  </section>
+
+  <section class="panel sources" aria-labelledby="sources-heading">
+    <h2 id="sources-heading">出典・利用条件</h2>
+    <p>
+      地図：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>（ODbL）／
+      地図ライブラリ：<a href="https://leafletjs.com/" target="_blank" rel="noopener noreferrer">Leaflet</a>（BSD-2）／
+      月齢計算：<a href="https://github.com/mourner/suncalc" target="_blank" rel="noopener noreferrer">SunCalc</a>（BSD-2）／
+      名所座標の出典：<a href="data/spots.json" target="_blank" rel="noopener noreferrer">data/spots.json</a> 内で各名所に明記。
+    </p>
+    <p>
+      式の全文・名所一覧・ライセンス：<a href="https://github.com/fc0web/chiten-no-ban" target="_blank" rel="noopener noreferrer">GitHub fc0web/chiten-no-ban</a>（MIT）
+    </p>
+  </section>
+
+  <footer>
+    地点の盤 v0.1 ／ 計算はすべてこのページの中で行っています。位置情報は端末の外に送りません。アクセス解析なし・ログインなし・有料 API なし。
+  </footer>
+</main>
+</body>
+</html>

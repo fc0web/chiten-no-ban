@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>遊びの盤 — 地点の盤 v0.1</title>
+<meta name="description" content="レイライン・鬼門・月齢・黄金角などの作者の遊びの式で地点を決める「机上の探検」の盤。式はすべて公開、当たり判定も公開。">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" crossorigin="anonymous" referrerpolicy="no-referrer">
+<style>
+  :root{
+    --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --text:#e8e6e1; --muted:#9aa0aa;
+    --play:#b48cff; --play-soft:#2a2140; --warn:#e0b25c; --link:#b48cff;
+    --today:#b48cff; --kimon:#e0b25c; --golden:#4fb3a9;
+  }
+  @media (prefers-color-scheme: light){
+    :root:not([data-theme="dark"]){
+      --bg:#fafaf7; --panel:#ffffff; --line:#d8d6cf; --text:#1a1a1f; --muted:#5a5f6a;
+      --play:#6b3fb8; --play-soft:#efe7ff; --warn:#8a6418; --link:#6b3fb8;
+      --today:#6b3fb8; --kimon:#8a6418; --golden:#2d7e74;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --text:#e8e6e1; --muted:#9aa0aa;
+    --play:#b48cff; --play-soft:#2a2140; --warn:#e0b25c; --link:#b48cff;
+    --today:#b48cff; --kimon:#e0b25c; --golden:#4fb3a9;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;line-height:1.7}
+  main{max-width:1000px;margin:0 auto;padding:22px 16px 60px}
+  h1{font-size:1.4rem;margin:0 0 4px}
+  h2{font-size:1.1rem;margin:0 0 10px}
+  .back{color:var(--muted);font-size:.9rem;display:inline-block;margin-bottom:12px}
+  .back a{color:var(--link)}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:14px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  label{font-size:.85rem;color:var(--muted)}
+  select,input,button{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+  input{width:120px}
+  button{cursor:pointer} button:hover{border-color:var(--play)}
+  .note{font-size:.8rem;color:var(--muted);margin-top:8px}
+  #map{height:460px;border-radius:10px;border:1px solid var(--line)}
+  .layers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+  .layer{padding:10px;border-left:3px solid var(--play);background:var(--panel);border-radius:0 8px 8px 0;font-size:.88rem}
+  .layer.today{border-left-color:var(--today)} .layer.today b{color:var(--today)}
+  .layer.kimon{border-left-color:var(--kimon)} .layer.kimon b{color:var(--kimon)}
+  .layer.golden{border-left-color:var(--golden)} .layer.golden b{color:var(--golden)}
+  .layer pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.75rem;color:var(--muted);white-space:pre-wrap;margin:6px 0 0;line-height:1.5}
+  .score{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;margin:10px 0}
+  .score div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px}
+  .score .n{font-size:1.6rem;font-weight:700}
+  .caution{border:1px solid #5a4a2a;background:rgba(224,178,92,0.08);border-radius:12px;padding:12px;font-size:.86rem;margin-top:14px}
+  .caution h3{margin:0 0 4px;font-size:.95rem;color:var(--warn)}
+  .caution p{margin:3px 0}
+  .sources{font-size:.78rem;color:var(--muted);line-height:1.5}
+  .sources a{color:var(--link)}
+  footer{color:var(--muted);font-size:.76rem;margin-top:18px;border-top:1px solid var(--line);padding-top:10px}
+  a{color:var(--link)}
+  @media (max-width:720px){.layers,.score{grid-template-columns:1fr}}
+  /* Leaflet dark adjust */
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) .leaflet-tile{filter:brightness(0.75) saturate(0.85) hue-rotate(-10deg)}
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="index.html">← トップへ戻る</a></p>
+  <h1>遊びの盤</h1>
+  <p class="note">式はすべて公開します。試した式の数と名所に当たった数を並べて見せます。地図の層：今日の地点（紫）／鬼門×月齢（金）／黄金角（緑）。</p>
+
+  <section class="panel">
+    <h2>起点を選ぶ</h2>
+    <div class="row">
+      <label for="preset">起点</label>
+      <select id="preset">
+        <option value="35.6812,139.7671">東京駅</option>
+        <option value="34.7025,135.4959">大阪駅</option>
+        <option value="35.1709,136.8815">名古屋駅</option>
+        <option value="43.0687,141.3508">札幌駅</option>
+        <option value="33.5897,130.4207">博多駅</option>
+        <option value="custom">緯度・経度を入力</option>
+      </select>
+      <input id="lat" type="number" step="0.0001" placeholder="緯度" aria-label="緯度">
+      <input id="lng" type="number" step="0.0001" placeholder="経度" aria-label="経度">
+      <button id="here" type="button">現在地を使う</button>
+      <button id="go" type="button">計算する</button>
+    </div>
+    <p class="note">現在地は、この端末の中で計算に使うだけです。どこにも送信・保存しません。利用は任意で、既定の地点や緯度経度の手入力でも使えます。</p>
+  </section>
+
+  <section class="panel">
+    <h2>地図 <span id="today-date" class="note"></span></h2>
+    <div id="map" role="img" aria-label="起点と三つの地点と名所の地図"></div>
+  </section>
+
+  <section class="layers" aria-label="三つの層の計算の過程">
+    <div class="layer today"><b>今日の地点</b><span id="today-coord"></span><pre id="today-steps"></pre></div>
+    <div class="layer kimon"><b>鬼門×月齢</b><span id="kimon-coord"></span><pre id="kimon-steps"></pre></div>
+    <div class="layer golden"><b>黄金角のらせん</b><span id="golden-coord"></span><pre id="golden-steps"></pre></div>
+  </section>
+
+  <section class="panel">
+    <h2>当たり判定</h2>
+    <div class="score">
+      <div><div class="n" id="tried">0</div>試した式</div>
+      <div><div class="n" id="hits">0</div>名所に当たった数</div>
+      <div><div class="n" id="nearest">—</div>一番近い名所</div>
+    </div>
+    <p class="note">名所から 3 km 以内に入ったら「当たり」と数えます。式を増やすほど、どれかがどこかに当たるのは当たり前になります。その数え方ごと見てください。</p>
+  </section>
+
+  <section class="caution" aria-label="遊びの盤への注意書き">
+    <h3>注意書き</h3>
+    <p>この盤の地点は、作者が決めた遊びの式で出したものです。霊・異界・異次元の存在を示すものではありません。</p>
+    <p>現地へ行くことを勧めるものではありません。私有地・立入禁止区域・危険な場所には立ち入らないでください。</p>
+    <p>災害への備えには、遊びの盤ではなく<a href="hinan.html">避難の盤</a>と、お住まいの市区町村の最新情報をお使いください。</p>
+  </section>
+
+  <section class="panel sources">
+    <p>
+      地図：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>（ODbL）／
+      地図ライブラリ：<a href="https://leafletjs.com/" target="_blank" rel="noopener noreferrer">Leaflet 1.9.4</a>（BSD-2）／
+      月齢計算：<a href="https://github.com/mourner/suncalc" target="_blank" rel="noopener noreferrer">SunCalc 1.9.0</a>（BSD-2）／
+      名所座標の出典：<a href="data/spots.json" target="_blank" rel="noopener noreferrer">data/spots.json</a>（各名所に明記）／
+      タイルの利用条件：<a href="https://operations.osmfoundation.org/policies/tiles/" target="_blank" rel="noopener noreferrer">OSM tile usage policy</a>
+    </p>
+  </section>
+
+  <footer>
+    遊びの盤 v0.1 ／ 計算はすべてこのページの中で行っています。位置情報は端末の外に送りません。
+  </footer>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js" integrity="sha512-puJW3E/qXDqYp9IfhAI54BJEaWIfloJ7JWs7OeD5i6ruC9JZL1gERT1wjtwXFlh7CjE7ZJ+/vcRZRkIYIb6p4g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.min.js" integrity="sha256-eNUIFRQW02ifzY2ls4P1v/yWWoT43tEYae0uAj8ZnRs=" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script>
+(function(){
+  "use strict";
+  var R = 6371; // km
+  var rad = function(d){return d*Math.PI/180;};
+  var deg = function(r){return r*180/Math.PI;};
+  var GOLDEN_ANGLE = 137.50776405;
+  var SYN_MONTH = 29.530588853; // 朔望月（平均）
+  var HIT_RADIUS_KM = 3;
+
+  var SPOTS = []; // loaded from data/spots.json
+
+  function dest(lat,lng,brg,d){
+    var p1=rad(lat), l1=rad(lng), b=rad(brg), a=d/R;
+    var p2=Math.asin(Math.sin(p1)*Math.cos(a)+Math.cos(p1)*Math.sin(a)*Math.cos(b));
+    var l2=l1+Math.atan2(Math.sin(b)*Math.sin(a)*Math.cos(p1),Math.cos(a)-Math.sin(p1)*Math.sin(p2));
+    return [deg(p2),((deg(l2)+540)%360)-180];
+  }
+  function dist(a,b){
+    var dp=rad(b[0]-a[0]), dl=rad(b[1]-a[1]);
+    var h=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dl/2)*Math.sin(dl/2);
+    return 2*R*Math.asin(Math.sqrt(h));
+  }
+  function fnv(s){
+    var h=0x811c9dc5;
+    for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}
+    return h>>>0;
+  }
+  function fmt(n,k){return n.toFixed(k===undefined?4:k);}
+  function moonAgeSunCalc(date){
+    // SunCalc.getMoonIllumination.phase ∈ [0,1): 0=new, 0.5=full, 1=next new
+    var phase = SunCalc.getMoonIllumination(date).phase;
+    return phase * SYN_MONTH;
+  }
+
+  var map = L.map('map').setView([35.6812,139.7671], 5);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 18,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>（ODbL）'
+  }).addTo(map);
+
+  var markers = { origin: null, today: null, kimon: null, golden: null, spots: [] };
+
+  function addSpotMarkers(){
+    markers.spots.forEach(function(m){ map.removeLayer(m); });
+    markers.spots = [];
+    SPOTS.forEach(function(sp){
+      var m = L.circleMarker([sp.lat, sp.lng], {
+        radius: 5, color: '#888', fillColor: '#ddd', fillOpacity: 0.7, weight: 1
+      }).addTo(map);
+      m.bindPopup('<b>'+sp.name+'</b><br>'+sp.category+'<br><small>出典: '+sp.source+'</small>');
+      markers.spots.push(m);
+    });
+  }
+
+  function compute(lat,lng){
+    var now=new Date();
+    var y=now.getFullYear(), m=now.getMonth()+1, d=now.getDate();
+    var key=y+"-"+String(m).padStart(2,"0")+"-"+String(d).padStart(2,"0");
+    document.getElementById("today-date").textContent=key;
+
+    // 式1：今日の地点
+    var h1=fnv(key), h2=fnv(key+"#");
+    var u1=h1/4294967296, u2=h2/4294967296;
+    var d1=1+u1*9, b1=u2*360;
+    var p1=dest(lat,lng,b1,d1);
+
+    // 式2：鬼門×月齢（SunCalc）
+    var age = moonAgeSunCalc(now);
+    var d2=1+age/SYN_MONTH*9;
+    var p2=dest(lat,lng,45,d2);
+
+    // 式3：黄金角のらせん
+    var start=new Date(y,0,0);
+    var n=Math.floor((now-start)/86400000);
+    var b3=(n*GOLDEN_ANGLE)%360, d3=0.5*Math.sqrt(n);
+    var p3=dest(lat,lng,b3,d3);
+
+    var items=[
+      {name:"今日の地点",color:"#b48cff",key:"today",p:p1,d:d1,b:b1,steps:
+        "日付 = \""+key+"\"\nFNV-1a(日付) = "+h1+" → u1 = "+fmt(u1)+"\nFNV-1a(日付+\"#\") = "+h2+" → u2 = "+fmt(u2)+
+        "\n距離 = 1 + u1×9 = "+fmt(d1,2)+" km\n方角 = u2×360 = "+fmt(b1,1)+"°\n→ その日は誰が計算しても同じ地点"},
+      {name:"鬼門×月齢",color:"#e0b25c",key:"kimon",p:p2,d:d2,b:45,steps:
+        "方角 = 鬼門（北東）= 45°\n月齢 = "+fmt(age,2)+" 日（SunCalc.getMoonIllumination(now).phase × "+SYN_MONTH+"）\n距離 = 1 + 月齢/朔望月×9 = "+fmt(d2,2)+" km\n→ 月齢は月の満ち欠けの位相（0=新月、0.5=満月、1=次の新月）"},
+      {name:"黄金角のらせん",color:"#4fb3a9",key:"golden",p:p3,d:d3,b:b3,steps:
+        "n = 今年の通し日数 = "+n+"\n方角 = n×137.508° mod 360 = "+fmt(b3,1)+"°\n距離 = 0.5×√n = "+fmt(d3,2)+" km"}
+    ];
+
+    // layer 詳細
+    items.forEach(function(it){
+      document.getElementById(it.key+"-coord").textContent = "　" + fmt(it.p[0]) + ", " + fmt(it.p[1]);
+      document.getElementById(it.key+"-steps").textContent = it.steps;
+    });
+
+    // 地図 marker 再設定
+    ["origin","today","kimon","golden"].forEach(function(k){ if(markers[k]) map.removeLayer(markers[k]); markers[k]=null; });
+    markers.origin = L.marker([lat,lng]).addTo(map).bindPopup("<b>起点</b><br>"+fmt(lat)+", "+fmt(lng));
+    items.forEach(function(it){
+      markers[it.key] = L.circleMarker(it.p, {
+        radius: 9, color: it.color, fillColor: it.color, fillOpacity: 0.6, weight: 2
+      }).addTo(map).bindPopup("<b>"+it.name+"</b><br>"+fmt(it.p[0])+", "+fmt(it.p[1])+"<br><a href=\"https://www.openstreetmap.org/?mlat="+fmt(it.p[0],5)+"&mlon="+fmt(it.p[1],5)+"#map=14/"+fmt(it.p[0],5)+"/"+fmt(it.p[1],5)+"\" target=\"_blank\" rel=\"noopener\">地図サイトで見る</a>");
+    });
+    var group = L.featureGroup([markers.origin, markers.today, markers.kimon, markers.golden]);
+    map.fitBounds(group.getBounds().pad(0.3));
+
+    // 当たり判定
+    var hits=0, best=null;
+    items.forEach(function(it){
+      SPOTS.forEach(function(sp){
+        var dd=dist(it.p,[sp.lat,sp.lng]);
+        if(dd<=HIT_RADIUS_KM) hits++;
+        if(!best||dd<best.d) best={n:sp.name,d:dd};
+      });
+    });
+    document.getElementById("tried").textContent=items.length;
+    document.getElementById("hits").textContent=hits;
+    document.getElementById("nearest").innerHTML = best ? best.n + '<div class="note">' + fmt(best.d,1) + ' km</div>' : "—";
+  }
+
+  var preset=document.getElementById("preset"), latI=document.getElementById("lat"), lngI=document.getElementById("lng");
+  function fromPreset(){
+    if(preset.value!=="custom"){var v=preset.value.split(",");latI.value=v[0];lngI.value=v[1];}
+  }
+  function run(){
+    var la=parseFloat(latI.value), lo=parseFloat(lngI.value);
+    if(!isFinite(la)||!isFinite(lo)||Math.abs(la)>85||Math.abs(lo)>180){
+      alert("緯度は −85〜85、経度は −180〜180 の数で入力してください。");
+      return;
+    }
+    compute(la,lo);
+  }
+  preset.addEventListener("change",function(){fromPreset();if(preset.value!=="custom")run();});
+  document.getElementById("go").addEventListener("click",run);
+  document.getElementById("here").addEventListener("click",function(){
+    if(!navigator.geolocation){alert("この端末では現在地を使えません。起点を選ぶか、緯度・経度を入力してください。");return;}
+    navigator.geolocation.getCurrentPosition(function(pos){
+      preset.value="custom";
+      latI.value=pos.coords.latitude.toFixed(4);
+      lngI.value=pos.coords.longitude.toFixed(4);
+      run();
+    },function(){
+      alert("現在地を取得できませんでした。起点を選ぶか、緯度・経度を入力してください。");
+    },{maximumAge:600000,timeout:10000,enableHighAccuracy:false});
+  });
+
+  // 名所 JSON を同一オリジンから読み込む
+  fetch("data/spots.json").then(function(r){return r.json();}).then(function(data){
+    SPOTS = data.spots || [];
+    addSpotMarkers();
+    fromPreset();
+    run();
+  }).catch(function(e){
+    // JSON 読込失敗でも初期描画は行う（名所なし）
+    SPOTS = [];
+    fromPreset();
+    run();
+  });
+})();
+</script>
+</body>
+</html>
