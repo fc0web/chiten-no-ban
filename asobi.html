@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>遊びの盤 — 地点の盤 v0.1</title>
+<title>遊びの盤 — 地点の盤 v0.2</title>
 <meta name="description" content="レイライン・鬼門・月齢・黄金角などの作者の遊びの式で地点を決める「机上の探検」の盤。式はすべて公開、当たり判定も公開。">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" integrity="sha512-h9FcoyWjHcOcmEVkxOfTLnmZFWIH0iZhZT1H2TbOq55xssQGEJHEaIm+PgoUaZbRvQTNTluNOEfb1ZRy6D3BOw==" crossorigin="anonymous" referrerpolicy="no-referrer">
 <style>
@@ -86,7 +86,7 @@
       <button id="here" type="button">現在地を使う</button>
       <button id="go" type="button">計算する</button>
     </div>
-    <p class="note">現在地は、この端末の中で計算に使うだけです。どこにも送信・保存しません。利用は任意で、既定の地点や緯度経度の手入力でも使えます。</p>
+    <p class="note">現在地の座標は、この端末の中で計算に使うだけで、送信・保存しません。ただし地図を表示するため、表示している範囲の地図画像を OpenStreetMap から読み込みます。そのため、おおよその表示範囲は OpenStreetMap に伝わります。利用は任意で、既定の地点や緯度経度の手入力でも使えます。</p>
   </section>
 
   <section class="panel">
@@ -128,7 +128,7 @@
   </section>
 
   <footer>
-    遊びの盤 v0.1 ／ 計算はすべてこのページの中で行っています。位置情報は端末の外に送りません。
+    遊びの盤 v0.2 ／ 計算はすべてこのページの中で行っています。現在地の座標は、この端末の中で計算に使うだけで、送信・保存しません。ただし地図を表示するため、表示している範囲の地図画像を OpenStreetMap から読み込みます。そのため、おおよその表示範囲は OpenStreetMap に伝わります。
   </footer>
 </main>
 
