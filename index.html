@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>地点の盤 — 藤本版ランドノーティカ v0.3</title>
+<title>地点の盤 — 藤本版ランドノーティカ v0.4</title>
 <meta name="description" content="数学・科学・民俗の式で地点を決め、その場所と式の根拠を地図の上で眺める「机上の探検」の盤。遊びの盤と避難の盤を分けて並べる。">
 <style>
   :root{
@@ -56,31 +56,26 @@
 <body>
 <main>
   <h1>地点の盤</h1>
-  <p class="lead">藤本版ランドノーティカ v0.3 ／ 数学・科学・民俗の式で地点を決め、その場所と式の根拠を地図の上で眺める「机上の探検」の盤。</p>
+  <p class="lead">藤本版ランドノーティカ v0.4 ／ 遊びの盤は現実の場所を指さない「部屋の版」に作り直し中。避難の盤は国土地理院の色別標高図で表示する。</p>
 
   <nav class="gates" aria-label="2 つの盤の入口">
-    <a class="gate play" href="asobi.html">
-      <h2>遊びの盤 <span class="tag">作者の遊びの式</span></h2>
-      <p>異界の入口・霊の集まる場所・異次元の狭間を、レイライン・鬼門・月齢・黄金角などの式で「決めて」みる盤です。</p>
-      <p>式はすべて公開します。試した式の数と、名所に当たった数を並べて見せます。</p>
-    </a>
+    <div class="gate play" aria-label="部屋の版（準備中）">
+      <h2>部屋の版 <span class="tag">準備中</span></h2>
+      <p>遊びの盤は、現実の場所を指さない『部屋の版』に作り直しています。式で決まった方角に、部屋の中で幽霊や妖怪の気配を探す盤になる予定です。</p>
+      <p class="soon">準備中</p>
+    </div>
     <a class="gate safe" href="hinan.html">
       <h2>避難の盤 <span class="tag">公的データのみ</span></h2>
-      <p>指定緊急避難場所・標高・浸水想定区域など、国土地理院などの公的データだけを表示する盤です。</p>
-      <p>遊びの式は一切使いません。</p>
-      <p class="soon">準備中</p>
+      <p>国土地理院の色別標高図を切り替えて重ねられる層として表示する盤です。海抜ゼロメートル付近が低い色で塗られます。</p>
+      <p>遊びの式は一切使いません。避難場所の一覧は準備中です。</p>
     </a>
   </nav>
 
   <section class="caution" aria-labelledby="notice-heading">
     <h3 id="notice-heading">注意書き</h3>
-    <blockquote class="notice" aria-label="遊びの盤への注意">
-      <p><strong>遊びの盤</strong></p>
-      <p>この盤の地点は、作者が決めた遊びの式で出したものです。霊・異界・異次元の存在を示すものではありません。現地へ行くことを勧めるものでもありません。私有地・立入禁止区域・危険な場所には立ち入らないでください。</p>
-    </blockquote>
     <blockquote class="notice" aria-label="避難の盤への注意">
       <p><strong>避難の盤</strong></p>
-      <p>この盤は国土地理院などの公的データを表示しています（取得日：準備中の盤のため未取得）。想定区域の外でも災害は起こります。避難の判断は、お住まいの市区町村の最新の情報に従ってください。</p>
+      <p>この盤は国土地理院などの公的データを表示しています。想定区域の外でも災害は起こります。避難の判断は、お住まいの市区町村の最新の情報に従ってください。</p>
     </blockquote>
     <blockquote class="notice" aria-label="位置情報の扱い">
       <p><strong>位置情報</strong></p>
@@ -93,17 +88,16 @@
     <p>
       地図：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>（ODbL）／
       標高層：出典：国土地理院ウェブサイト（<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener noreferrer">地理院タイル・色別標高図</a>、避難の盤でのみ使用）／
-      地図ライブラリ：<a href="https://leafletjs.com/" target="_blank" rel="noopener noreferrer">Leaflet</a>（BSD-2）／
-      月齢計算：<a href="https://github.com/mourner/suncalc" target="_blank" rel="noopener noreferrer">SunCalc</a>（BSD-2）／
-      名所座標の出典：<a href="data/spots.json" target="_blank" rel="noopener noreferrer">data/spots.json</a> 内で各名所に明記。
+      地図ライブラリ：<a href="https://leafletjs.com/" target="_blank" rel="noopener noreferrer">Leaflet</a>（BSD-2）
     </p>
     <p>
-      式の全文・名所一覧・ライセンス：<a href="https://github.com/fc0web/chiten-no-ban" target="_blank" rel="noopener noreferrer">GitHub fc0web/chiten-no-ban</a>（MIT）
+      コード・ライセンス：<a href="https://github.com/fc0web/chiten-no-ban" target="_blank" rel="noopener noreferrer">GitHub fc0web/chiten-no-ban</a>（MIT）／
+      遊びの盤 (v0.3 まで) + 名所・月齢計算 の 保存は private（公開停止、部屋の版へ再設計中）
     </p>
   </section>
 
   <footer>
-    地点の盤 v0.3 ／ 計算はすべてこのページの中で行っています。現在地の座標は、この端末の中で計算に使うだけで、送信・保存しません。ただし地図を表示するため、表示している範囲の地図画像を OpenStreetMap と国土地理院から読み込みます。そのため、おおよその表示範囲は OpenStreetMap と国土地理院に伝わります。アクセス解析なし・ログインなし・有料 API なし。
+    地点の盤 v0.4 ／ 計算はすべてこのページの中で行っています。現在地の座標は、この端末の中で計算に使うだけで、送信・保存しません。ただし地図を表示するため、表示している範囲の地図画像を OpenStreetMap と国土地理院から読み込みます。そのため、おおよその表示範囲は OpenStreetMap と国土地理院に伝わります。アクセス解析なし・ログインなし・有料 API なし。
   </footer>
 </main>
 </body>

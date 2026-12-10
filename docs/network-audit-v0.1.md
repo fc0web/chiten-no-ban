@@ -1,5 +1,7 @@
-# 通信記録 — 地点の盤 v0.1 → v0.2 → v0.3 (2026-12-10)
+# 通信記録 — 地点の盤 v0.1 → v0.2 → v0.3 → v0.4 (2026-12-10)
 
+> **v0.4 追記** (2026-12-10T22-45 以降): 遊びの盤 (`asobi.html`) を 公開停止、 `asobi.html` は HTTP meta refresh 5 秒 の 案内 ページ に 置き換え (= 地図 ・ 現在地 ・ 計算 を 使わない、 tile / script の 外部 fetch は なし)。 `data/spots.json` と `docs/moon-age-diff-v0.1.md` も 公開 repo から 外し、 private repo [fc0web/chiten-no-ban-earth](https://github.com/fc0web/chiten-no-ban-earth) に 保存。 公開 site で の 外部 fetch は 下記 の うち **(a) Leaflet CSS/JS + (b) OSM tile + (c) 色別標高図 tile (= hinan.html の overlay ON 時 のみ)** の 3 系統 の み に 減った (= v0.3 まで に あった SunCalc + spots.json の 2 fetch は 公開 面 から 消失)。 `index.html` + `hinan.html` の 位置情報 統一文 は v0.3 の 「OpenStreetMap と国土地理院」 を そのまま (= 避難の盤 経由 で OSM + 国土地理院 の 読み込み は 残る)、 新 `asobi.html` 案内 ページ は 「このページは案内用の短いページです。地図・現在地・計算は使いません。」 のみ で 統一文 不要。
+>
 > **v0.3 追記** (2026-12-10T21-59 以降): 避難の盤 (hinan.html) に国土地理院の色別標高図タイル (`https://cyberjapandata.gsi.go.jp/xyz/relief/{z}/{x}/{y}.png`、zoom 5-15) を overlay layer として追加 (= 既定 OFF、閲覧者が ON にした時のみ送信域が増える)。地図画像の読み込み先が 1 つ増えるため、画面に出す統一文を次のとおり書き換えた。
 >
 > > 「現在地の座標は、この端末の中で計算に使うだけで、送信・保存しません。ただし地図を表示するため、表示している範囲の地図画像を OpenStreetMap と国土地理院から読み込みます。そのため、おおよその表示範囲は OpenStreetMap と国土地理院に伝わります。」
@@ -25,10 +27,10 @@
 |-------|------|------|-------------|
 | `cdnjs.cloudflare.com/.../leaflet.min.css` | `<link rel="stylesheet">` | 地図ライブラリの CSS | なし (IP アドレスのみ) |
 | `cdnjs.cloudflare.com/.../leaflet.min.js` | `<script src>` SRI 付 | 地図ライブラリの JS | なし (IP アドレスのみ) |
-| `cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.min.js` | `<script src>` SRI 付 | 月齢計算ライブラリ | なし (IP アドレスのみ) |
-| `tile.openstreetmap.org/{z}/{x}/{y}.png` | `<img>` (Leaflet 内部) | 地図タイル画像 | **表示域の tile x/y/z を送る (GPS ではなく地図の表示中心)** |
-| `data/spots.json` | `fetch` | 名所座標の JSON (同一オリジン) | なし (サーバーへ出ない) |
-| `cyberjapandata.gsi.go.jp/xyz/relief/{z}/{x}/{y}.png` | `<img>` (Leaflet 内部、hinan.html のみ、既定 OFF) | 色別標高図タイル | **ON 時のみ表示域の tile x/y/z を送る (GPS ではなく地図の表示中心、v0.3 で追加)** |
+| `cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.min.js` | `<script src>` SRI 付 | 月齢計算ライブラリ (v0.1 〜 v0.3) | なし (IP アドレスのみ)。 **v0.4 で 公開 repo から 削除 (= 遊びの盤 を private 化)** |
+| `tile.openstreetmap.org/{z}/{x}/{y}.png` | `<img>` (Leaflet 内部、 v0.4 以降 は hinan.html のみ) | 地図タイル画像 | **表示域の tile x/y/z を送る (GPS ではなく地図の表示中心)** |
+| `data/spots.json` | `fetch` (v0.1 〜 v0.3) | 名所座標の JSON (同一オリジン) | なし (サーバーへ出ない)。 **v0.4 で 公開 repo から 削除 (= 遊びの盤 を private 化)** |
+| `cyberjapandata.gsi.go.jp/xyz/relief/{z}/{x}/{y}.png` | `<img>` (Leaflet 内部、hinan.html のみ、既定 OFF) | 色別標高図タイル | **ON 時のみ表示域の tile x/y/z を送る (GPS ではなく地図の表示中心、v0.3 で追加、v0.4 で 変更 なし)** |
 
 ## 「位置情報が外へ送られていない」の線引き
 

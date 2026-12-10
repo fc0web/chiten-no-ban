@@ -1,21 +1,17 @@
-# 地点の盤（藤本版ランドノーティカ） v0.3
+# 地点の盤（藤本版ランドノーティカ） v0.4
 
-数学・科学・民俗の式で地点を決め、その場所と式の根拠を地図の上で見せる「机上の探検」の盤。
+数学・科学・民俗の式で地点を決める「机上の探検」の盤。v0.4 で遊びの盤を公開停止、現実の場所を指さない『部屋の版』へ再設計中。避難の盤は国土地理院の色別標高図で表示する。
 
 - 公開 site: https://chiten-no-ban.pages.dev/
 - 設計メモ v0: `藤本版ランドノーティカ（地点の盤）設計メモ v0`（2026-12-09）
-- rei-aios 内 arc 記録: STEP 2836（v0.1 initial land、2026-12-10）、STEP 2840（v0.2 corrigendum、2026-12-10）、STEP 2845（v0.3 避難の盤に色別標高図の層を載せる、2026-12-10）
+- rei-aios 内 arc 記録: STEP 2836（v0.1 initial land、2026-12-10）、STEP 2840（v0.2 corrigendum、2026-12-10）、STEP 2845（v0.3 避難の盤に色別標高図の層、2026-12-10）、STEP 2849（v0.4 遊びの盤を公開停止 + 部屋の版 準備中、2026-12-10）
+- 遊びの盤 (v0.3 時点) の 保存先 (= private、 個人 用): [fc0web/chiten-no-ban-earth](https://github.com/fc0web/chiten-no-ban-earth) (= `asobi.html` + `data/spots.json` + `docs/moon-age-diff-v0.1.md`)
 
-## 盤の構成
+## 盤の構成（v0.4 時点）
 
 - **トップページ** (`index.html`) — 2 つの盤の入口、注意書き、出典
-- **遊びの盤** (`asobi.html`) — 作者の遊びの式で地点を決める盤
-  - 層: 今日の地点 / 鬼門×月齢 / 黄金角のらせん（v0.1 + v0.2 とも 3 層）
-  - 地図: Leaflet 1.9.4 + OpenStreetMap タイル
-  - 月齢: SunCalc 1.9.0（見本の簡易計算 = 2000-01-06 の新月を基準にした朔望月の線形計算 を置換）
-  - 名所一覧: `data/spots.json`（各名所に座標の出典を明記）
-  - 当たり判定: 3 km 以内で「当たり」
-- **避難の盤** (`hinan.html`) — 公的データのみを扱う盤（v0.1 + v0.2 とも 準備中ページのみ）
+- **遊びの盤** (`asobi.html`) — **v0.4 で 公開停止**。現状は トップページへ 5 秒で戻る 短い 案内ページ のみ。中身 (= 3 層 + 名所 + 月齢) は private repo に 移動。部屋の版 (= 現実の場所を指さない 版) へ 再設計中
+- **避難の盤** (`hinan.html`) — 公的データのみを扱う盤 (v0.3 から 国土地理院の色別標高図の 切り替え 層 + 「避難場所の一覧は準備中です」 message、 v0.4 で 内容 変更 なし)
 
 ## 守っていること
 
@@ -32,11 +28,11 @@
 
 | 要素 | 出典 | ライセンス | 読み込み元 |
 |------|------|------------|-----------|
-| 地図描画 | Leaflet 1.9.4 | BSD-2-Clause | cdnjs.cloudflare.com |
-| タイル画像 | OpenStreetMap | ODbL（タイル使用方針あり） | tile.openstreetmap.org |
-| 月齢計算 | SunCalc 1.9.0 | BSD-2-Clause | cdn.jsdelivr.net |
-| 色別標高図タイル（避難の盤のみ） | 国土地理院 地理院タイル（色別標高図） | 国土地理院コンテンツ利用規約（PDL1.0）／リアルタイム読み込みは出典明示のみで申請不要 | cyberjapandata.gsi.go.jp |
-| 名所座標 | Wikipedia 日本語版 / OpenStreetMap / 国土地理院 | CC BY-SA 4.0 / ODbL / 測量法 | `data/spots.json` 内に個別記載 |
+| 地図描画 | Leaflet 1.9.4 (避難の盤のみ) | BSD-2-Clause | cdnjs.cloudflare.com |
+| タイル画像 | OpenStreetMap (避難の盤のみ) | ODbL（タイル使用方針あり） | tile.openstreetmap.org |
+| 色別標高図タイル (避難の盤のみ) | 国土地理院 地理院タイル (色別標高図) | 国土地理院コンテンツ利用規約 (PDL1.0) ／ リアルタイム読み込みは出典明示のみで申請不要 | cyberjapandata.gsi.go.jp |
+
+v0.4 で 遊びの盤 を 公開停止 し、 SunCalc + 名所座標 (= `data/spots.json`) は 公開 repo から 外した (= private repo [fc0web/chiten-no-ban-earth](https://github.com/fc0web/chiten-no-ban-earth) に 保存)。
 
 ## 設計メモ v0 からの変更点（見本 v0 との差分）
 
@@ -65,17 +61,19 @@
 
 ## ライセンス
 
-- コード: MIT License（`LICENSE` 参照）
-- 名所データ (`data/spots.json`): 出典が CC BY-SA 4.0 / ODbL / 測量法の混合。再利用時は出典のライセンスに従うこと。
+- コード: MIT License (`LICENSE` 参照)
+- 名所データ (= 公開 v0.3 までの `data/spots.json`): v0.4 以降は 公開 repo に 無し、 private repo [fc0web/chiten-no-ban-earth](https://github.com/fc0web/chiten-no-ban-earth) に 保存 (= 出典 は CC BY-SA 4.0 / ODbL / 測量法 の 混合)
 
 ## 記録
 
 - v0.1 land: 2026-12-10 07:40 +0900 ± 15 秒
 - v0.2 land: 2026-12-10 08:28 +0900
-- v0.3 land: 2026-12-10 (本 arc で公開、時刻は commit msg + wrangler deployment list を参照)
-- rei-aios STEP 2836（v0.1 initial、worktree: `step2836-chiten-no-ban-v01`）
-- rei-aios STEP 2840（v0.2 corrigendum、worktree: `step2840-chiten-no-ban-v02`）
-- rei-aios STEP 2845（v0.3 避難の盤に色別標高図の層、worktree: `step2845-chiten-no-ban-v03`）
+- v0.3 land: 2026-12-10 22:07 +0900
+- v0.4 land: 2026-12-10 (本 arc で公開、時刻は commit msg + wrangler deployment list を参照)
+- rei-aios STEP 2836 (v0.1 initial、worktree: `step2836-chiten-no-ban-v01`)
+- rei-aios STEP 2840 (v0.2 corrigendum、worktree: `step2840-chiten-no-ban-v02`)
+- rei-aios STEP 2845 (v0.3 避難の盤に色別標高図の層、worktree: `step2845-chiten-no-ban-v03`)
+- rei-aios STEP 2849 (v0.4 遊びの盤 公開停止 + 部屋の版 準備中、worktree: `step2849-chiten-no-ban-v04`)
 
 ## v0.2 で直したこと（2026-12-10 藤本さん directive）
 
@@ -98,3 +96,14 @@
 4. **色別標高図の出典・利用条件・取得日を hinan.html に明記** (= 「出典：国土地理院ウェブサイト（地理院タイル・色別標高図）」、国土地理院コンテンツ利用規約へのリンク、規約ページ確認日 2026-12-10 JST)。
 5. **想定区域の外でも災害は起こる旨の文を残す** (= hinan.html 注意書き、v0.1 + v0.2 からの文を保持)。
 6. **指定緊急避難場所データは今回入れなかった** (= hinanmap.gsi.go.jp が本 session 時点で両方向から不到達、代替 open data も dataset 特定が未確認、directive の「条件が確認できないもの、手作業のダウンロードが必要なものは、使う前に報告して止まる」に準拠して本 v0.3 では scope から除外、本人 directive (d) scope 縮小 を採用)。
+
+## v0.4 で入れたこと（2026-12-10 藤本さん directive）
+
+1. **遊びの盤を公開停止 (削除はしない)**: 新 private repo [fc0web/chiten-no-ban-earth](https://github.com/fc0web/chiten-no-ban-earth) を 作成、 `asobi.html` + `data/spots.json` + `docs/moon-age-diff-v0.1.md` を そこ に 移動 (= 初回 commit `1397626` @ 2026-12-10 22:49 JST)。 公開 repo 側 の これら 3 file は `git rm` で 外す (= 過去 commit は 書き換えない)。
+2. **`asobi.html` の URL を 短い 案内 ページ に 置き換え**: HTTP meta refresh 5 秒 で トップ `/` に 自動 戻り、 「遊びの盤 は 公開停止 しました」 + 部屋の版 の 説明 + トップ戻り link のみ の 最小 ページ。 地図 ・ 現在地 ・ 計算 は 使わない。
+3. **トップページ の 入口 2 枚 を 変える**: 遊びの盤 入口 を 「部屋の版 (準備中)」 (= 非 link、 作り直し 説明 + 「式で決まった方角に、部屋の中で幽霊や妖怪の気配を探す盤になる予定です。」 の 本文) に 置き換え。 避難の盤 入口 は 色別標高図 + 避難場所 一覧 準備中 の 現状 に 合わせて 短く 修正。
+4. **トップページ の 注意書き から 「遊びの盤」 blockquote を 削除** (= 避難の盤 + 位置情報 の 2 block を 残す)。 「遊びの盤」 自体 が 公開 site に ない ため。
+5. **トップページ の 出典 段落 から SunCalc + 名所座標 (= `data/spots.json`) を 削除** (= OSM + 色別標高図 + Leaflet の 3 項目 を 残す)。 遊びの盤 の 保存 が private repo に 移った こと の 一行 を 加筆。
+6. **位置情報の統一文は v0.3 のまま**: `index.html` (= 避難の盤 を 経由 すれば OSM + 国土地理院 の 読み込み は 残る) と `hinan.html` (= 内容 変更 なし) の 統一文 は v0.3 の 「OpenStreetMap と国土地理院」 を 保持。 新 `asobi.html` (= redirect ページ) は 地図 を 使わない ため 統一文 を 入れず、 「このページは案内用の短いページです。地図・現在地・計算は使いません。」 の 一行 のみ。
+7. **避難の盤 (`hinan.html`) は 変えない** (= v0.3 の まま)。
+8. **過去 commit は 書き換えない**: 公開 repo の `db10c72` / `a462bfa` / `000bae1` / `4f3a5f3` 等 の 過去 commit は 変更 なし。 v0.4 の 変更 は 新 commit で 行う。
