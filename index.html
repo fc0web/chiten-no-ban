@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>地点の盤 — 藤本版ランドノーティカ v0.4</title>
-<meta name="description" content="数学・科学・民俗の式で地点を決め、その場所と式の根拠を地図の上で眺める「机上の探検」の盤。遊びの盤と避難の盤を分けて並べる。">
+<title>地点の盤 — 藤本版ランドノーティカ v0.5</title>
+<meta name="description" content="数学・科学・民俗の式で地点を決め、その場所と式の根拠を地図の上で眺める「机上の探検」の盤。部屋の版（気配のレーダー）と避難の盤を分けて並べる。">
 <style>
   :root{
     --bg:#0f1115; --panel:#171a21; --line:#2a2f3a; --text:#e8e6e1; --muted:#9aa0aa;
@@ -56,14 +56,14 @@
 <body>
 <main>
   <h1>地点の盤</h1>
-  <p class="lead">藤本版ランドノーティカ v0.4 ／ 遊びの盤は現実の場所を指さない「部屋の版」に作り直し中。避難の盤は国土地理院の色別標高図で表示する。</p>
+  <p class="lead">藤本版ランドノーティカ v0.5 ／ 部屋の版（気配のレーダー）と避難の盤を分けて並べる。</p>
 
   <nav class="gates" aria-label="2 つの盤の入口">
-    <div class="gate play" aria-label="部屋の版（準備中）">
-      <h2>部屋の版 <span class="tag">準備中</span></h2>
-      <p>遊びの盤は、現実の場所を指さない『部屋の版』に作り直しています。式で決まった方角に、部屋の中で幽霊や妖怪の気配を探す盤になる予定です。</p>
-      <p class="soon">準備中</p>
-    </div>
+    <a class="gate play" href="heya.html">
+      <h2>部屋の版 <span class="tag">気配のレーダー</span></h2>
+      <p>今日の式が、部屋のどの方角に「気配」を置いたかを、音で探す盤です。方位センサーと歩行検出に対応し、江戸のパブリックドメイン妖怪画を添えます。</p>
+      <p class="soon">現実の場所は指しません。屋内で、立ち止まってお使いください。</p>
+    </a>
     <a class="gate safe" href="hinan.html">
       <h2>避難の盤 <span class="tag">公的データのみ</span></h2>
       <p>国土地理院の色別標高図を切り替えて重ねられる層として表示する盤です。海抜ゼロメートル付近が低い色で塗られます。</p>
@@ -77,27 +77,35 @@
       <p><strong>避難の盤</strong></p>
       <p>この盤は国土地理院などの公的データを表示しています。想定区域の外でも災害は起こります。避難の判断は、お住まいの市区町村の最新の情報に従ってください。</p>
     </blockquote>
+    <blockquote class="notice" aria-label="部屋の版への注意">
+      <p><strong>部屋の版（気配のレーダー）</strong></p>
+      <p>気配の方角は、作者が決めた式や乱数で出したものです。幽霊・妖怪・異次元の存在を示すものではありません。屋内で、立ち止まってお使いください。歩いている間は音が止まります。</p>
+    </blockquote>
     <blockquote class="notice" aria-label="位置情報の扱い">
       <p><strong>位置情報</strong></p>
-      <p>現在地の座標は、この端末の中で計算に使うだけで、送信・保存しません。ただし地図を表示するため、表示している範囲の地図画像を OpenStreetMap と国土地理院から読み込みます。そのため、おおよその表示範囲は OpenStreetMap と国土地理院に伝わります。</p>
+      <p>現在地の座標は、この端末の中で計算に使うだけで、送信・保存しません。ただし地図を表示するため、表示している範囲の地図画像を OpenStreetMap と国土地理院から読み込みます。そのため、おおよその表示範囲は OpenStreetMap と国土地理院に伝わります（避難の盤のみ）。部屋の版では地図を使わず、位置情報・マイク・カメラも使いません。</p>
     </blockquote>
   </section>
 
   <section class="panel sources" aria-labelledby="sources-heading">
     <h2 id="sources-heading">出典・利用条件</h2>
     <p>
-      地図：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>（ODbL）／
+      地図：<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">© OpenStreetMap contributors</a>（ODbL、避難の盤のみ）／
       標高層：出典：国土地理院ウェブサイト（<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener noreferrer">地理院タイル・色別標高図</a>、避難の盤でのみ使用）／
-      地図ライブラリ：<a href="https://leafletjs.com/" target="_blank" rel="noopener noreferrer">Leaflet</a>（BSD-2）
+      地図ライブラリ：<a href="https://leafletjs.com/" target="_blank" rel="noopener noreferrer">Leaflet</a>（BSD-2、避難の盤のみ）
+    </p>
+    <p>
+      月・太陽計算：<a href="https://github.com/mourner/suncalc" target="_blank" rel="noopener noreferrer">SunCalc</a>（MIT、部屋の版のみ）／
+      妖怪画：<a href="data/yokai-credits.json" target="_blank" rel="noopener noreferrer">data/yokai-credits.json</a> を参照（江戸のパブリックドメイン画像のみ、所蔵機関の明示を確認したもの）
     </p>
     <p>
       コード・ライセンス：<a href="https://github.com/fc0web/chiten-no-ban" target="_blank" rel="noopener noreferrer">GitHub fc0web/chiten-no-ban</a>（MIT）／
-      遊びの盤 (v0.3 まで) + 名所・月齢計算 の 保存は private（公開停止、部屋の版へ再設計中）
+      遊びの盤 (v0.3 まで) + 名所・月齢計算 の保存は private（公開停止、部屋の版へ再設計）
     </p>
   </section>
 
   <footer>
-    地点の盤 v0.4 ／ 計算はすべてこのページの中で行っています。現在地の座標は、この端末の中で計算に使うだけで、送信・保存しません。ただし地図を表示するため、表示している範囲の地図画像を OpenStreetMap と国土地理院から読み込みます。そのため、おおよその表示範囲は OpenStreetMap と国土地理院に伝わります。アクセス解析なし・ログインなし・有料 API なし。
+    地点の盤 v0.5 ／ 計算はすべてこのページの中で行っています。現在地の座標は、この端末の中で計算に使うだけで、送信・保存しません。ただし地図を表示するため、表示している範囲の地図画像を OpenStreetMap と国土地理院から読み込みます（避難の盤のみ）。部屋の版では地図を使わず、位置情報・マイク・カメラも使いません。アクセス解析なし・ログインなし・有料 API なし。
   </footer>
 </main>
 </body>

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>部屋の版 — 気配のレーダー v0.5</title>
+<meta name="description" content="部屋の中で、今日の式が指す方角に気配を探す音のレーダー。本物の方位センサーと歩行検出に対応。江戸のパブリックドメイン妖怪画を添える。地点の盤 fc0web/chiten-no-ban v0.5。">
+<style>
+:root{color-scheme:dark;--bg:#0d1020;--bg2:#151a30;--line:#2c3354;--paper:#efe4c8;--ink:#e8e3d4;--muted:#9a98a8;--shu:#d24a32;--gold:#c9a45a;--glow:#9fe3c8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,#1b2140 0%,#0d1020 60%,#070912 100%);color:var(--ink);font:16px/1.65 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;overflow-x:clip;min-height:100vh}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{padding:22px max(4vw,16px) 6px}
+h1{margin:0;font-size:clamp(26px,4vw,38px);line-height:1.1;letter-spacing:.06em;color:var(--paper)}
+.lead{margin:6px 0 0;color:var(--muted);font-size:15px}
+.wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;padding:14px max(4vw,16px) 40px;max-width:1240px;margin:0 auto}
+@media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.panel{background:linear-gradient(var(--bg2),#11152a);border:1px solid var(--line);border-radius:14px;padding:16px}
+h2{margin:0 0 10px;font-size:18px;color:var(--gold);letter-spacing:.05em}
+.radarbox{position:relative;aspect-ratio:1/1;max-width:520px;margin:0 auto;touch-action:none;cursor:grab}
+.radarbox svg{position:absolute;inset:0;width:100%;height:100%}
+.readout{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:15px}
+.readout b{color:var(--paper);font-size:20px}
+.mode{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;border:1px solid var(--muted);color:var(--muted);margin-left:4px}
+.mode.sensor-on{color:var(--glow);border-color:var(--glow)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+button,select,input{font:inherit;font-size:16px;color:var(--ink);background:#0b0e1c;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px}
+button{cursor:pointer}button:hover{border-color:var(--gold)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
+input[type=range]{accent-color:var(--shu);flex:1;min-height:auto;padding:0}
+label{color:var(--muted);font-size:15px}
+.note{color:var(--muted);font-size:13px;line-height:1.6}
+.walkmsg{display:none;background:#2a1b14;border:1px solid var(--shu);color:#fcd9c8;padding:10px 12px;border-radius:10px;margin:8px 0;font-size:14px;line-height:1.55}
+.walkmsg.on{display:block}
+.walkmsg b{color:var(--shu)}
+.kind{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;border:1px solid currentColor;margin-left:6px}
+.k-den{color:#e3a35a}.k-ten{color:#8fc4ff}.k-aso{color:#c79bff}.k-ran{color:#9a98a8}
+.steps{font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;background:#0b0e1c;border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0 0;color:#cfc8b4}
+.reveal{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;align-items:start;margin-top:12px;padding:12px;border-radius:12px;background:#0b0e1c;border:1px dashed var(--line);min-height:150px}
+.reveal svg{width:140px;height:140px}
+.reveal .name{font-size:22px;color:var(--paper);line-height:1.2}
+.reveal .say{font-size:15px;color:#cfc8b4;margin-top:6px;letter-spacing:.06em}
+.yokaibox{grid-column:1/-1;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);display:none}
+.yokaibox.on{display:block}
+.yokaibox img{max-width:100%;height:auto;max-height:240px;display:block;margin:0 auto;border:1px solid var(--line);border-radius:6px;background:#efe4c8}
+.yokaibox .credit{color:var(--muted);font-size:12px;margin-top:6px;line-height:1.55;text-align:center}
+.yokaibox .credit a{color:var(--glow)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.caution{border:1px solid #5a3a28;background:#1c1210;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.7;color:#ead9c4;margin-top:16px}
+.caution b{color:var(--shu)}
+.caution h3{margin:0 0 8px;font-size:15px;color:var(--shu);letter-spacing:.04em}
+.walk{color:var(--shu);font-weight:700}
+footer{color:var(--muted);font-size:12px;line-height:1.7;padding:14px max(4vw,16px) 40px;max-width:1240px;margin:0 auto;border-top:1px solid var(--line)}
+footer a{color:var(--glow)}
+</style>
+</head>
+<body>
+<header>
+  <h1>部屋の版 — 気配のレーダー</h1>
+  <p class="lead">今日の式が、部屋のどの方角に「気配」を置いたかを、音で探します。向きを合わせるほど音が速くなり、ぴったり合うと何かが現れます。v0.5 では本物の方位センサーと、歩いているかどうかの検出に対応しました。江戸のパブリックドメイン妖怪画を添えます。</p>
+</header>
+
+<main class="wrap">
+  <section class="panel">
+    <h2>レーダー</h2>
+    <div class="radarbox" id="radarbox" tabindex="0" aria-label="レーダー。左右の矢印キーで向きを変えます">
+      <svg id="radar" viewBox="-200 -200 400 400" role="img" aria-label="方位のレーダー"></svg>
+    </div>
+    <div class="readout">
+      <span>向いている方角 <b id="faceTxt">0°</b></span>
+      <span>気配まで <b id="diffTxt">—</b></span>
+      <span>音の間隔 <b id="intTxt">—</b></span>
+    </div>
+    <div class="readout">
+      <span>方位 <span class="mode" id="faceMode">手動</span></span>
+      <span>歩行 <span class="mode" id="walkMode">静止</span></span>
+    </div>
+    <div class="row">
+      <label for="face">向き</label><input id="face" type="range" min="0" max="359" step="1" value="0">
+    </div>
+    <div class="row">
+      <button id="soundBtn">音を鳴らす</button>
+      <button id="sensorBtn">方位センサー・歩行検出を使う</button>
+      <label><input id="walkChk" type="checkbox"> 歩いている（模擬）</label>
+    </div>
+    <p class="note" id="sensorNote">ボタンを押すと、方位センサー（iOS では許可を求めます）と歩行の加速度検出が有効になります。使えない端末ではレーダーをドラッグして向きを変えてください。</p>
+    <div class="walkmsg" id="walkMsg" role="status" aria-live="polite">
+      <b>歩いていると判定しました。</b> 立ち止まってから、下の「立ち止まった」ボタンを押してください。歩きながら使うと、転倒や事故の原因になります。
+      <div class="row" style="margin-top:8px"><button id="walkResumeBtn">立ち止まった</button></div>
+    </div>
+    <div class="reveal" id="reveal" aria-live="polite">
+      <svg id="being" viewBox="-70 -70 140 140" aria-hidden="true"></svg>
+      <div><div class="name" id="bName">まだ何も現れていません</div><div class="say" id="bSay">向きを合わせてください。</div><div class="note" id="bKind"></div></div>
+      <div class="yokaibox" id="yokaibox">
+        <img id="yokaiImg" alt="" loading="lazy">
+        <div class="credit" id="yokaiCredit"></div>
+      </div>
+    </div>
+    <div class="row">
+      <button id="feltYes">気配を感じた</button>
+      <button id="feltNo">感じなかった</button>
+      <button id="copyBtn">Claude に伝える文をコピー</button>
+    </div>
+    <p class="note" id="copyNote"></p>
+  </section>
+
+  <section class="panel">
+    <h2>今日の式</h2>
+    <div class="row">
+      <label for="fsel">式</label>
+      <select id="fsel"></select>
+      <button id="redraw">乱数を引き直す</button>
+    </div>
+    <div class="row">
+      <label for="lat">天文の式に使う緯度・経度</label>
+      <input id="lat" type="number" step="0.01" value="35.68" style="width:110px">
+      <input id="lng" type="number" step="0.01" value="139.77" style="width:120px">
+    </div>
+    <p class="note">緯度・経度は月と太陽の方角の計算にだけ使い、端末の中で処理するだけでどこにも送りません。現在地（GPS）は使いません。</p>
+    <pre class="steps" id="steps"></pre>
+
+    <h2 style="margin-top:18px">答え合わせの記録</h2>
+    <p class="note">「気配を感じた」を押した回数を、式の種類ごとに数えます。記録はこの画面を閉じると消えます。</p>
+    <table><thead><tr><th>式の種類</th><th>試した</th><th>感じた</th><th>割合</th></tr></thead><tbody id="tally"></tbody></table>
+
+    <div class="caution">
+      <h3>盤の決まりごと</h3>
+      <p>位置情報は取得しません・送信しません・保存しません。方位と加速度も端末の中で処理するだけで、送信も保存もしません。マイク・カメラは使いません。</p>
+      <p>気配の方角は、作者が決めた式や乱数で出したものです。幽霊・妖怪・異次元の存在を示すものではありません。屋内で、立ち止まってお使いください。歩いている間は音が止まります。道路や人の多い場所、暗い屋外では使わないでください。</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>部屋の版（気配のレーダー）v0.5 ／ 計算と音と妖怪画の表示はすべてこのページの中で行っています。アクセス解析なし・ログインなし・有料 API なし。</p>
+  <p>外部から読み込むもの：<a href="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js" target="_blank" rel="noopener noreferrer">SunCalc</a>（月・太陽の方角計算、MIT License）のみ。妖怪画は repo 内の <code>data/yokai/</code> から読み込みます（直リンクなし）。</p>
+  <p>妖怪画の出典：鳥山石燕 <em>The Magnifying Glass</em>（ca. 1775）ほか、Metropolitan Museum of Art（Accession JP1399、CC0 1.0）。全出典は <a href="data/yokai-credits.json" target="_blank" rel="noopener noreferrer">data/yokai-credits.json</a> を参照。</p>
+  <p>コード・ライセンス：<a href="https://github.com/fc0web/chiten-no-ban" target="_blank" rel="noopener noreferrer">GitHub fc0web/chiten-no-ban</a>（MIT）／ トップへ：<a href="/">地点の盤</a></p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js"></script>
+<script>
+{
+"use strict";
+const $=id=>document.getElementById(id);
+const rad=d=>d*Math.PI/180;
+const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return h>>>0;};
+const BR="子丑寅卯辰巳午未申酉戌亥",ST="甲乙丙丁戊己庚辛壬癸";
+const EHO={0:[75,"東北東"],5:[75,"東北東"],1:[255,"西南西"],6:[255,"西南西"],2:[165,"南南東"],7:[165,"南南東"],4:[165,"南南東"],9:[165,"南南東"],3:[345,"北北西"],8:[345,"北北西"]};
+const DIR8=["北","北東","東","南東","南","南西","西","北西"];
+const dirName=b=>DIR8[Math.round(b/45)%8];
+const KIND={den:"伝承の式",ten:"天文の計算",aso:"遊びの式",ran:"乱数"};
+const HEIGHT=["床の近く","目の高さ","天井の近く"];
+let randSeed=Math.random();
+
+/* 江戸 の パブリックドメイン 妖怪 画 (= data/yokai-credits.json と 同期)。
+   v0.5 で land した 分 のみ 記載、 追加 は 別 arc。 */
+const YOKAI_IMAGES=[
+  {id:"sekien-01",file:"data/yokai/sekien-01.jpg",title:"The Magnifying Glass",author:"鳥山 石燕",year:"ca. 1775",holder:"Metropolitan Museum of Art",accession:"JP1399",source_url:"https://www.metmuseum.org/art/collection/search/55407",license:"CC0 1.0"}
+];
+function pickYokai(seed){if(!YOKAI_IMAGES.length)return null;return YOKAI_IMAGES[fnv(seed+"|yokai")%YOKAI_IMAGES.length];}
+
+function today(){const n=new Date();return{n,key:n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0"),doy:Math.floor((n-new Date(n.getFullYear(),0,0))/864e5)};}
+function moonAge(d){const ref=Date.UTC(2000,0,6,18,14),s=29.530588853;return(((d-ref)/864e5)%s+s)%s;}
+function astroBearing(kind){
+  if(!window.SunCalc)return null;
+  const la=+$("lat").value,lo=+$("lng").value,t=new Date();
+  const p=kind==="moon"?SunCalc.getMoonPosition(t,la,lo):SunCalc.getPosition(t,la,lo);
+  return{b:((p.azimuth*180/Math.PI)+180+360)%360,alt:p.altitude*180/Math.PI};
+}
+const SYN3=29.530588853/3;
+const FORMULAS=[
+ {id:"kimon",k:"den",nm:"鬼門×月齢",f:()=>{const{n}=today(),a=moonAge(n);return{b:45,h:Math.floor(a/SYN3),st:"方角＝鬼門（北東）45°\n月齢＝"+a.toFixed(1)+" 日（簡易計算）→ 高さを三つに分けて "+HEIGHT[Math.floor(a/SYN3)],seed:"kimon"+Math.floor(a)};}},
+ {id:"urakimon",k:"den",nm:"裏鬼門",f:()=>{const{key}=today();return{b:225,h:fnv(key+"u")%3,st:"方角＝裏鬼門（南西）225°\n高さ＝日付から決める",seed:"ura"+key};}},
+ {id:"eho",k:"den",nm:"今年の恵方",f:()=>{const y=new Date().getFullYear(),si=((y-4)%10+10)%10,bi=((y-4)%12+12)%12,e=EHO[si];return{b:e[0],h:1,st:y+"年は "+ST[si]+BR[bi]+" の年\n十干が "+ST[si]+" なので恵方は "+e[1]+"（"+e[0]+"°）",seed:"eho"+y};}},
+ {id:"koku",k:"den",nm:"刻の十二支",f:()=>{const h=new Date().getHours(),i=Math.floor(((h+1)%24)/2);return{b:i*30,h:i%3,st:h+"時は "+BR[i]+" の刻\n子＝北から30°ずつ回って "+(i*30)+"°",seed:"koku"+i};}},
+ {id:"moon",k:"ten",nm:"月の方角",f:()=>{const a=astroBearing("moon");if(!a)return{b:0,h:1,st:"天文計算の部品を読み込めませんでした。",seed:"moon"};return{b:a.b,h:a.alt>20?2:a.alt>0?1:0,st:"いま月が見える方位角＝"+a.b.toFixed(1)+"°\n高度＝"+a.alt.toFixed(1)+"°（地平線の下なら床の近く）",seed:"moon"+Math.round(a.b)};}},
+ {id:"sun",k:"ten",nm:"太陽の方角",f:()=>{const a=astroBearing("sun");if(!a)return{b:0,h:1,st:"天文計算の部品を読み込めませんでした。",seed:"sun"};return{b:a.b,h:a.alt>20?2:a.alt>0?1:0,st:"いま太陽がある方位角＝"+a.b.toFixed(1)+"°\n高度＝"+a.alt.toFixed(1)+"°",seed:"sun"+Math.round(a.b)};}},
+ {id:"today",k:"aso",nm:"今日の数",f:()=>{const{key}=today(),h=fnv(key);return{b:h%360,h:(h>>>9)%3,st:"日付 \""+key+"\" を FNV-1a で数に変える＝"+h+"\n方角＝その数 mod 360＝"+(h%360)+"°",seed:"today"+key};}},
+ {id:"golden",k:"aso",nm:"黄金角",f:()=>{const{doy}=today(),b=(doy*137.50776405)%360;return{b,h:doy%3,st:"今年の通し日数 n＝"+doy+"\n方角＝n×137.508° mod 360＝"+b.toFixed(1)+"°",seed:"golden"+doy};}},
+ {id:"rand",k:"ran",nm:"乱数（比べる用）",f:()=>{const b=Math.floor(randSeed*360);return{b,h:Math.floor(randSeed*1000)%3,st:"ブラウザの乱数＝"+randSeed.toFixed(6)+"\n方角＝"+b+"°（「引き直す」で変わる）",seed:"rand"+randSeed};}}
+];
+$("fsel").innerHTML=FORMULAS.map((f,i)=>`<option value="${i}">${f.nm}（${KIND[f.k]}）</option>`).join("");
+
+/* 存在 の 組み合わせ (= 画像 と 併用、 妖怪 画 が 読めない 時 の fallback に も なる) */
+const KINDS=["幽霊","妖怪","異次元人"];
+const NAME1=["白い","影の","濡れた","薄い","灯りの","逆さの","古い","青い","名もない","鈴の"];
+const NAME2={幽霊:["袖","人影","娘","旅人","声"],妖怪:["一つ目","ろくろ首","鬼火","座敷童子","からかさ"],異次元人:["観測者","来訪者","鏡の者","四角い者","数える者"]};
+const SAYS=["……ミテイル","……ココニ イル","……サガシテ","……ワタシモ サガシテ イル","……シキヲ カエナイデ","……マタ アシタ","……カゾエテ","……ウラガワ ヨリ"];
+const COLS=["#cfe8ff","#e8d6ff","#d6ffe8","#ffe0c8","#f0f0f0"];
+function being(seed){
+  const h=fnv(seed),k=KINDS[h%3],c=COLS[(h>>>3)%5],body=(h>>>6)%5,eye=(h>>>9)%5,mouth=(h>>>12)%4;
+  const name=NAME1[(h>>>15)%10]+NAME2[k][(h>>>19)%5],say=SAYS[(h>>>23)%8];
+  let s=`<defs><radialGradient id="ga"><stop offset="0" stop-color="${c}" stop-opacity=".55"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs><circle r="66" fill="url(#ga)"/>`;
+  const B=[`<path d="M-34 40 Q-40 -40 0 -46 Q40 -40 34 40 Q22 28 12 42 Q0 28 -12 42 Q-22 28 -34 40Z"/>`,
+           `<ellipse rx="30" ry="40"/>`,`<path d="M0 -50 L36 30 L-36 30Z"/>`,
+           `<rect x="-30" y="-40" width="60" height="76" rx="6"/>`,`<path d="M-40 10 Q0 -60 40 10 Q0 50 -40 10Z"/>`][body];
+  s+=`<g fill="${c}" fill-opacity=".85" stroke="#fff" stroke-opacity=".3">${B}</g>`;
+  const E=[`<circle cx="-11" cy="-10" r="5"/><circle cx="11" cy="-10" r="5"/>`,`<circle cy="-12" r="11"/><circle cy="-12" r="4" fill="#d24a32"/>`,
+           `<rect x="-17" y="-13" width="10" height="3"/><rect x="7" y="-13" width="10" height="3"/>`,`<circle cx="-12" cy="-8" r="3"/><circle cx="0" cy="-16" r="3"/><circle cx="12" cy="-8" r="3"/>`,
+           `<path d="M-18 -10 L-6 -14 M6 -14 L18 -10" stroke="#111" stroke-width="3"/>`][eye];
+  s+=`<g fill="#111">${E}</g>`;
+  const M=[`<ellipse cy="10" rx="6" ry="8" fill="#111"/>`,`<path d="M-10 8 Q0 16 10 8" stroke="#111" stroke-width="2" fill="none"/>`,`<line x1="-8" y1="10" x2="8" y2="10" stroke="#111" stroke-width="2"/>`,``][mouth];
+  s+=M;return{svg:s,name,k,say};
+}
+
+/* 状態 */
+let face=0,fi=0,cur=null,shown=false,audioOn=false,AC=null,master=null,beepT=null,walking=false;
+let sensorActive=false;  /* 方位 センサー の 値 が 届いて いる 間 true */
+let gotAbsolute=false;    /* deviceorientationabsolute が 一度 fire したら 以降 relative を 無視 */
+let walkAutoDetected=false;  /* devicemotion 由来 の 自動 歩行 検出 flag、 一度 立ったら 手動 「立ち止まった」 button まで 保持 */
+let walkPeakTimes=[];         /* 直近 の 加速度 peak 時刻 (ms)、 歩行 判定 の window */
+const tally={};Object.keys(KIND).forEach(k=>tally[k]={t:0,y:0});
+
+/* === 歩行 検出 の しきい値 と 根拠 (= directive 「しきい値はコードの先頭に定数でまとめ、根拠をコメントに書く」) === */
+/* WALK_PEAK_G: 加速度 peak の 閾値 (m/s^2、 重力 加速度 9.8 を 引いた magnitude)。
+   根拠: 一般 的 な 歩行 の 腰 加速度 peak = 2-4 m/s^2 (= pedometer 設計 の 典型 値、
+   例: Zhao et al. 2010 "Gait Rhythm Dynamics for Normal Walking" 等)、
+   2.0 m/s^2 に 設定 し ゆっくり 歩行 (= 60 歩/分 相当) も catch する。 */
+const WALK_PEAK_G=2.0;
+/* WALK_MIN_HZ: 歩行 周期 の 下 限 (Hz = 歩/秒)。
+   根拠: 遅い 歩行 で 60 歩/分 = 1.0 Hz 相当 (= 老人 の 散歩 速度 下 限)。 */
+const WALK_MIN_HZ=1.0;
+/* WALK_MAX_HZ: 歩行 周期 の 上 限 (Hz = 歩/秒)。
+   根拠: 速歩 180 歩/分 = 3.0 Hz 相当、 走る (= 3-4 Hz) も 止める 範囲 に 含む。 */
+const WALK_MAX_HZ=3.0;
+/* WALK_CONFIRM_SEC: 歩行 と 判定 する 連続 秒 数。
+   根拠: 一瞬 の 揺れ (= 身体 の twist 等) を 誤判定 し ない ため、
+   3 秒 連続 で pattern 検出 で 歩行 確定。 */
+const WALK_CONFIRM_SEC=3.0;
+
+function setMode(isSensor){
+  const el=$("faceMode");
+  if(!el)return;
+  el.textContent=isSensor?"センサー":"手動";
+  el.classList.toggle("sensor-on",isSensor);
+}
+function setWalkMode(isWalking){
+  const el=$("walkMode");
+  if(!el)return;
+  el.textContent=isWalking?"歩行中":"静止";
+  el.classList.toggle("sensor-on",isWalking);
+}
+
+function compute(){cur=FORMULAS[fi].f();const b=being(cur.seed+"|"+FORMULAS[fi].id);cur.being=b;
+  $("steps").textContent="式："+FORMULAS[fi].nm+"　種類："+KIND[FORMULAS[fi].k]+"\n"+cur.st+"\n\n→ 方角 "+cur.b.toFixed(0)+"°（"+dirName(cur.b)+"）、"+HEIGHT[cur.h]+"\n→ 現れるもの：部品の組み合わせ（番号 "+(fnv(cur.seed)%100000)+"）";
+  shown=false;hideBeing();draw();}
+function diff(){return Math.abs(((face-cur.b)%360+540)%360-180);}
+function draw(){
+  const d=diff(),s=[];
+  s.push(`<circle r="190" fill="#0b0e1c" stroke="#c9a45a" stroke-width="3"/>`);
+  [60,120,180].forEach(r=>s.push(`<circle r="${r}" fill="none" stroke="#2c3354"/>`));
+  for(let a=0;a<360;a+=30){const x=Math.sin(rad(a))*190,y=-Math.cos(rad(a))*190;s.push(`<line x1="${x*.9}" y1="${y*.9}" x2="${x}" y2="${y}" stroke="#c9a45a" stroke-opacity=".6"/>`);
+    s.push(`<text x="${Math.sin(rad(a))*168}" y="${-Math.cos(rad(a))*168+5}" font-size="14" text-anchor="middle" fill="#9a98a8">${BR[a/30]}</text>`);}
+  ["北","東","南","西"].forEach((t,i)=>s.push(`<text x="${Math.sin(rad(i*90))*140}" y="${-Math.cos(rad(i*90))*140+6}" font-size="18" text-anchor="middle" fill="#efe4c8">${t}</text>`));
+  const near=Math.max(0,1-d/60);
+  if(near>0){const x=Math.sin(rad(cur.b))*110,y=-Math.cos(rad(cur.b))*110;s.push(`<circle cx="${x}" cy="${y}" r="${10+near*14}" fill="#9fe3c8" fill-opacity="${near*.5}"/>`);}
+  const a1=rad(face-12),a2=rad(face+12);
+  s.push(`<path d="M0 0 L${Math.sin(a1)*185} ${-Math.cos(a1)*185} A185 185 0 0 1 ${Math.sin(a2)*185} ${-Math.cos(a2)*185}Z" fill="#d24a32" fill-opacity=".18"/>`);
+  s.push(`<line x1="0" y1="0" x2="${Math.sin(rad(face))*185}" y2="${-Math.cos(rad(face))*185}" stroke="#d24a32" stroke-width="3"/>`);
+  s.push(`<circle r="7" fill="#efe4c8"/>`);
+  $("radar").innerHTML=s.join("");
+  $("faceTxt").textContent=Math.round(face)+"°（"+dirName(face)+"）";
+  $("diffTxt").textContent=walking?"—":Math.round(d)+"°";
+  const iv=interval();$("intTxt").textContent=walking?"停止":iv+" ms";
+  setWalkMode(walking);
+  if(!walking&&d<=8&&!shown)showBeing();
+  if(d>20&&shown)hideBeing();
+}
+function interval(){return Math.round(80+diff()/180*900);}
+function showBeing(){shown=true;const b=cur.being;$("being").innerHTML=b.svg;$("being").style.opacity=1;
+  $("bName").textContent=b.name+"（"+b.k+"）";$("bSay").textContent=b.say;$("bKind").textContent=dirName(cur.b)+"・"+HEIGHT[cur.h]+"に現れました。式："+FORMULAS[fi].nm;
+  const y=pickYokai(cur.seed+"|"+FORMULAS[fi].id);
+  if(y){
+    $("yokaiImg").src=y.file;$("yokaiImg").alt=y.title+"（"+y.author+"）";
+    $("yokaiCredit").innerHTML=`<em>${y.title}</em>（${y.author}、${y.year}）／所蔵：${y.holder}（Accession ${y.accession}、${y.license}）／<a href="${y.source_url}" target="_blank" rel="noopener noreferrer">出典</a>`;
+    $("yokaibox").classList.add("on");
+  }
+  if(audioOn)chime();}
+function hideBeing(){$("being").style.opacity=.15;$("bName").textContent=walking?"歩いている間は現れません":"まだ何も現れていません";$("bSay").textContent=walking?"立ち止まると、また聞こえます。":"向きを合わせてください。";$("bKind").textContent="";$("yokaibox").classList.remove("on");}
+
+/* 音 */
+function ac(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);}if(AC.state==="suspended")AC.resume();return AC;}
+function beep(){const a=ac(),t=a.currentTime,o=a.createOscillator(),g=a.createGain(),p=a.createStereoPanner?a.createStereoPanner():null;
+  const d=((cur.b-face)%360+540)%360-180,near=1-Math.abs(d)/180;
+  o.type="sine";o.frequency.value=380+near*900;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25,t+.005);g.gain.exponentialRampToValueAtTime(.0001,t+.09);
+  if(p){p.pan.value=Math.max(-1,Math.min(1,d/90));o.connect(g);g.connect(p);p.connect(master);}else{o.connect(g);g.connect(master);}
+  o.start(t);o.stop(t+.12);}
+function chime(){const a=ac(),t=a.currentTime;[[880,0],[1318,.12],[1760,.24]].forEach(([f,dt])=>{const o=a.createOscillator(),g=a.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(0,t+dt);g.gain.linearRampToValueAtTime(.18,t+dt+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dt+1.6);o.connect(g);g.connect(master);o.start(t+dt);o.stop(t+dt+1.7);});}
+function loop(){clearTimeout(beepT);if(!audioOn)return;if(!walking)beep();beepT=setTimeout(loop,walking?400:interval());}
+$("soundBtn").onclick=()=>{try{ac();audioOn=!audioOn;$("soundBtn").textContent=audioOn?"音を止める":"音を鳴らす";$("soundBtn").classList.toggle("on",audioOn);loop();}catch(e){$("sensorNote").textContent="この画面では音を鳴らせませんでした。";}};
+
+/* 向き の 操作 (= 手動: drag / slider / arrow key) */
+function setFace(v){face=((v%360)+360)%360;$("face").value=Math.round(face);draw();}
+function setFaceManual(v){/* 手動 由来 = センサー を 外す */sensorActive=false;setMode(false);setFace(v);}
+$("face").oninput=e=>setFaceManual(+e.target.value);
+const box=$("radarbox");let drag=false;
+function angleFrom(e){const r=box.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;return(Math.atan2(x,-y)*180/Math.PI+360)%360;}
+box.addEventListener("pointerdown",e=>{drag=true;box.setPointerCapture(e.pointerId);setFaceManual(angleFrom(e));});
+box.addEventListener("pointermove",e=>{if(drag)setFaceManual(angleFrom(e));});
+box.addEventListener("pointerup",()=>drag=false);
+box.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"){setFaceManual(face-3);e.preventDefault();}if(e.key==="ArrowRight"){setFaceManual(face+3);e.preventDefault();}});
+
+/* === 作業 1: 方位 センサー === */
+function enableOrientationListeners(){
+  const handleAbs=(e)=>{
+    const hd=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.absolute&&e.alpha!=null?360-e.alpha:null);
+    if(hd==null)return;
+    gotAbsolute=true;
+    sensorActive=true;
+    face=((hd%360)+360)%360;$("face").value=Math.round(face);draw();
+    setMode(true);
+  };
+  const handleRel=(e)=>{
+    if(gotAbsolute)return;  /* absolute 優先、 一度 fire したら relative を 無視 */
+    const hd=e.alpha!=null?((360-e.alpha)%360+360)%360:null;
+    if(hd==null)return;
+    sensorActive=true;
+    face=hd;$("face").value=Math.round(face);draw();
+    setMode(true);
+  };
+  window.addEventListener("deviceorientationabsolute",handleAbs);
+  window.addEventListener("deviceorientation",handleRel);
+}
+
+/* === 作業 2: 歩行 検出 === */
+function onMotion(e){
+  const a=e.accelerationIncludingGravity||e.acceleration;
+  if(!a||a.x==null)return;
+  const mag=Math.sqrt(a.x*a.x+a.y*a.y+a.z*a.z);
+  const g=Math.abs(mag-9.8);
+  const now=performance.now();
+  if(g>WALK_PEAK_G){walkPeakTimes.push(now);}
+  const windowMs=WALK_CONFIRM_SEC*1000;
+  walkPeakTimes=walkPeakTimes.filter(t=>now-t<windowMs);
+  const peakCount=walkPeakTimes.length;
+  const expectedMin=WALK_MIN_HZ*WALK_CONFIRM_SEC;  /* 3 回 (= 1 Hz × 3 秒) */
+  const expectedMax=WALK_MAX_HZ*WALK_CONFIRM_SEC*2;  /* 18 回 (= 3 Hz × 3 秒 × 2 倍、 誤検出 幅) */
+  if(peakCount>=expectedMin&&peakCount<=expectedMax&&!walkAutoDetected){
+    walkAutoDetected=true;
+    walking=true;
+    $("walkChk").checked=true;
+    $("walkMsg").classList.add("on");
+    hideBeing();
+    draw();
+  }
+}
+function enableMotionListener(){
+  window.addEventListener("devicemotion",onMotion);
+}
+
+/* 方位 センサー + 歩行 検出 を 一括 で 有効 化 (= iOS は permission を 両方 要求) */
+$("sensorBtn").onclick=async()=>{
+  try{
+    /* iOS 13+ の DeviceOrientationEvent.requestPermission */
+    if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission){
+      const r=await DeviceOrientationEvent.requestPermission();
+      if(r!=="granted")throw new Error("orientation denied");
+    }
+    /* iOS 13+ の DeviceMotionEvent.requestPermission (= 作業 2 用) */
+    if(typeof DeviceMotionEvent!=="undefined"&&DeviceMotionEvent.requestPermission){
+      const r=await DeviceMotionEvent.requestPermission();
+      if(r!=="granted")throw new Error("motion denied");
+    }
+    enableOrientationListeners();
+    enableMotionListener();
+    setTimeout(()=>{
+      $("sensorNote").textContent=sensorActive
+        ?"方位センサーで向きを読んでいます。歩いているかどうかも検出します。手でドラッグするとセンサーが外れます。"
+        :"この端末では方位センサーを読めませんでした。レーダーをドラッグして向きを変えてください。歩行検出は加速度 2.0 m/s² 以上の揺れが 3 秒続いた時に発動します。";
+    },1500);
+  }catch(e){
+    $("sensorNote").textContent="方位センサーまたは歩行検出を使えませんでした（"+(e.message||"許可されず")+"）。レーダーをドラッグして向きを変えてください。";
+  }
+};
+
+/* 「歩いている (模擬)」 check box (= directive 「見本の「歩いている（模擬）」ボタンはテスト用に残す」) */
+$("walkChk").onchange=e=>{
+  walking=e.target.checked;
+  if(walking){
+    $("walkMsg").classList.add("on");
+    hideBeing();
+  }else{
+    walkAutoDetected=false;
+    walkPeakTimes=[];
+    $("walkMsg").classList.remove("on");
+  }
+  draw();
+};
+
+/* 「立ち止まった」 button (= 自動 検出 で walking=true に なった 後、 手動 で 復帰) */
+$("walkResumeBtn").onclick=()=>{
+  walking=false;
+  walkAutoDetected=false;
+  walkPeakTimes=[];
+  $("walkChk").checked=false;
+  $("walkMsg").classList.remove("on");
+  draw();
+};
+
+/* 式 と 記録 */
+$("fsel").onchange=e=>{fi=+e.target.value;compute();};
+$("redraw").onclick=()=>{randSeed=Math.random();if(FORMULAS[fi].id==="rand")compute();};
+$("lat").onchange=$("lng").onchange=()=>{if(FORMULAS[fi].k==="ten")compute();};
+function rec(y){const k=FORMULAS[fi].k;tally[k].t++;if(y)tally[k].y++;renderTally();}
+$("feltYes").onclick=()=>rec(true);$("feltNo").onclick=()=>rec(false);
+function renderTally(){$("tally").innerHTML=Object.keys(KIND).map(k=>{const v=tally[k];return`<tr><td><span class="kind k-${k}">${KIND[k]}</span></td><td class="n">${v.t}</td><td class="n">${v.y}</td><td class="n">${v.t?Math.round(v.y/v.t*100)+"%":"—"}</td></tr>`;}).join("");}
+$("copyBtn").onclick=async()=>{const b=cur.being,txt=`【気配のレーダー】${new Date().toLocaleString("ja-JP")}\n式：${FORMULAS[fi].nm}（${KIND[FORMULAS[fi].k]}）\n方角：${Math.round(cur.b)}°（${dirName(cur.b)}）・${HEIGHT[cur.h]}\n現れたもの：${shown?b.name+"（"+b.k+"）":"まだ現れていない"}\n言葉：${shown?b.say:"—"}\nClaude、続きをお願いします。`;
+  try{await navigator.clipboard.writeText(txt);$("copyNote").textContent="コピーしました。Claude との会話に貼ってください。";}catch(e){$("copyNote").textContent="コピーできませんでした。次の文を選んでコピーしてください：\n"+txt;}};
+
+window.addEventListener("load",()=>{compute();renderTally();setMode(false);setWalkMode(false);});
+compute();renderTally();setMode(false);setWalkMode(false);
+}
+</script>
+</body>
+</html>

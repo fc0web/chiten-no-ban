@@ -1,17 +1,21 @@
-# 地点の盤（藤本版ランドノーティカ） v0.4
+# 地点の盤（藤本版ランドノーティカ） v0.5
 
-数学・科学・民俗の式で地点を決める「机上の探検」の盤。v0.4 で遊びの盤を公開停止、現実の場所を指さない『部屋の版』へ再設計中。避難の盤は国土地理院の色別標高図で表示する。
+数学・科学・民俗の式で地点を決める「机上の探検」の盤。v0.5 で部屋の版（気配のレーダー）を land、本物の方位センサー + 歩行検出 + 江戸のパブリックドメイン妖怪画に対応。避難の盤は国土地理院の色別標高図で表示する。
 
 - 公開 site: https://chiten-no-ban.pages.dev/
 - 設計メモ v0: `藤本版ランドノーティカ（地点の盤）設計メモ v0`（2026-12-09）
-- rei-aios 内 arc 記録: STEP 2836（v0.1 initial land、2026-12-10）、STEP 2840（v0.2 corrigendum、2026-12-10）、STEP 2845（v0.3 避難の盤に色別標高図の層、2026-12-10）、STEP 2849（v0.4 遊びの盤を公開停止 + 部屋の版 準備中、2026-12-10）
+- 見本 HTML v0: `C:\Users\user\Downloads\kehai-radar-v0.html`（2026-12-11 藤本さんが chat で作成、本 repo には commit せず「作業ベース」として参照）
+- rei-aios 内 arc 記録: STEP 2836（v0.1 initial land、2026-12-10）、STEP 2840（v0.2 corrigendum、2026-12-10）、STEP 2845（v0.3 避難の盤に色別標高図の層、2026-12-10）、STEP 2849（v0.4 遊びの盤を公開停止 + 部屋の版 準備中、2026-12-10）、STEP 2852（v0.5 部屋の版 land = 気配のレーダー、2026-12-11）
 - 遊びの盤 (v0.3 時点) の 保存先 (= private、 個人 用): [fc0web/chiten-no-ban-earth](https://github.com/fc0web/chiten-no-ban-earth) (= `asobi.html` + `data/spots.json` + `docs/moon-age-diff-v0.1.md`)
 
-## 盤の構成（v0.4 時点）
+## 盤の構成（v0.5 時点）
 
-- **トップページ** (`index.html`) — 2 つの盤の入口、注意書き、出典
-- **遊びの盤** (`asobi.html`) — **v0.4 で 公開停止**。現状は トップページへ 5 秒で戻る 短い 案内ページ のみ。中身 (= 3 層 + 名所 + 月齢) は private repo に 移動。部屋の版 (= 現実の場所を指さない 版) へ 再設計中
-- **避難の盤** (`hinan.html`) — 公的データのみを扱う盤 (v0.3 から 国土地理院の色別標高図の 切り替え 層 + 「避難場所の一覧は準備中です」 message、 v0.4 で 内容 変更 なし)
+- **トップページ** (`index.html`) — 2 つの盤の入口、注意書き、出典。部屋の版の入口を `heya.html` にリンク。
+- **部屋の版** (`heya.html`) — **v0.5 で land**。気配のレーダー本体（9 式 × 方位センサー × 歩行検出 × 江戸妖怪画）。現実の場所は指さない。
+- **遊びの盤** (`asobi.html`) — **v0.4 で 公開停止、 v0.5 で 無触**。 現状は トップページへ 5 秒で戻る 短い 案内ページ のみ。 中身 (= 3 層 + 名所 + 月齢) は private repo に 移動。
+- **避難の盤** (`hinan.html`) — 公的データのみを扱う盤 (v0.3 から 国土地理院の色別標高図の 切り替え 層 + 「避難場所の一覧は準備中です」 message、 v0.4 + v0.5 で 内容 変更 なし)
+- **404 ページ** (`404.html`) — **v0.5 で land**。 存在しない URL に対して Cloudflare Pages が 404 ステータスで自動配信。
+- **妖怪画** (`data/yokai/*.jpg` + `data/yokai-credits.json`) — **v0.5 で land**。 江戸のパブリックドメイン画像（所蔵機関の明示を確認したもののみ）。 本 arc land 分 = 1 枚（鳥山石燕 *The Magnifying Glass*、Met Accession JP1399、CC0）。
 
 ## 守っていること
 
@@ -31,8 +35,10 @@
 | 地図描画 | Leaflet 1.9.4 (避難の盤のみ) | BSD-2-Clause | cdnjs.cloudflare.com |
 | タイル画像 | OpenStreetMap (避難の盤のみ) | ODbL（タイル使用方針あり） | tile.openstreetmap.org |
 | 色別標高図タイル (避難の盤のみ) | 国土地理院 地理院タイル (色別標高図) | 国土地理院コンテンツ利用規約 (PDL1.0) ／ リアルタイム読み込みは出典明示のみで申請不要 | cyberjapandata.gsi.go.jp |
+| 月・太陽方角計算 | SunCalc 1.9.0 (部屋の版のみ) | MIT License | cdn.jsdelivr.net（v0.4 で削除、v0.5 で heya.html に復活） |
+| 妖怪画 (部屋の版のみ) | 鳥山石燕 *The Magnifying Glass* ほか、Metropolitan Museum of Art | CC0 1.0 Universal（Met Open Access）／詳細は `data/yokai-credits.json` | 同一オリジン `data/yokai/*.jpg`（直リンクなし） |
 
-v0.4 で 遊びの盤 を 公開停止 し、 SunCalc + 名所座標 (= `data/spots.json`) は 公開 repo から 外した (= private repo [fc0web/chiten-no-ban-earth](https://github.com/fc0web/chiten-no-ban-earth) に 保存)。
+v0.4 で 遊びの盤 を 公開停止 し、 SunCalc + 名所座標 (= `data/spots.json`) は 公開 repo から 外した (= private repo [fc0web/chiten-no-ban-earth](https://github.com/fc0web/chiten-no-ban-earth) に 保存)。v0.5 で SunCalc は `heya.html`（部屋の版）に復活（月・太陽の方角計算、緯度・経度は手入力・端末内処理のみ）、名所座標は v0.4 の方針を継承して公開 repo に戻さない。
 
 ## 設計メモ v0 からの変更点（見本 v0 との差分）
 
@@ -69,11 +75,13 @@ v0.4 で 遊びの盤 を 公開停止 し、 SunCalc + 名所座標 (= `data/sp
 - v0.1 land: 2026-12-10 07:40 +0900 ± 15 秒
 - v0.2 land: 2026-12-10 08:28 +0900
 - v0.3 land: 2026-12-10 22:07 +0900
-- v0.4 land: 2026-12-10 (本 arc で公開、時刻は commit msg + wrangler deployment list を参照)
+- v0.4 land: 2026-12-10 22:54 +0900（commit `1d032f6`、wrangler deploy `ae56a7fb`）
+- v0.5 land: 2026-12-11（本 arc で公開、時刻は commit msg + wrangler deployment list を参照）
 - rei-aios STEP 2836 (v0.1 initial、worktree: `step2836-chiten-no-ban-v01`)
 - rei-aios STEP 2840 (v0.2 corrigendum、worktree: `step2840-chiten-no-ban-v02`)
 - rei-aios STEP 2845 (v0.3 避難の盤に色別標高図の層、worktree: `step2845-chiten-no-ban-v03`)
 - rei-aios STEP 2849 (v0.4 遊びの盤 公開停止 + 部屋の版 準備中、worktree: `step2849-chiten-no-ban-v04`)
+- rei-aios STEP 2852 (v0.5 部屋の版 land = 気配のレーダー、worktree: `step2852-chiten-no-ban-v05-heya`)
 
 ## v0.2 で直したこと（2026-12-10 藤本さん directive）
 
@@ -107,3 +115,37 @@ v0.4 で 遊びの盤 を 公開停止 し、 SunCalc + 名所座標 (= `data/sp
 6. **位置情報の統一文は v0.3 のまま**: `index.html` (= 避難の盤 を 経由 すれば OSM + 国土地理院 の 読み込み は 残る) と `hinan.html` (= 内容 変更 なし) の 統一文 は v0.3 の 「OpenStreetMap と国土地理院」 を 保持。 新 `asobi.html` (= redirect ページ) は 地図 を 使わない ため 統一文 を 入れず、 「このページは案内用の短いページです。地図・現在地・計算は使いません。」 の 一行 のみ。
 7. **避難の盤 (`hinan.html`) は 変えない** (= v0.3 の まま)。
 8. **過去 commit は 書き換えない**: 公開 repo の `db10c72` / `a462bfa` / `000bae1` / `4f3a5f3` 等 の 過去 commit は 変更 なし。 v0.4 の 変更 は 新 commit で 行う。
+
+## v0.5 で 入れた こと（2026-12-11 藤本さん directive）
+
+1. **部屋の版 `heya.html` を land**: 気配のレーダー本体（見本 `kehai-radar-v0.html` ベース）。 9 式 × レーダー × 音 × 存在の組み合わせ × 答え合わせ。 トップページ `index.html` の 入口 を `heya.html` へ の link に 置き換え、 「部屋の版 (準備中)」 → 「部屋の版 (気配のレーダー)」 の 本 link に 更新。
+2. **作業 1 本物の方位センサー**:
+   - iOS は `DeviceOrientationEvent.requestPermission()` を ボタン click 内で 呼ぶ、 `webkitCompassHeading` を 使う。
+   - Android は `deviceorientationabsolute` を 優先 (= 一度 fire したら relative を 無視)、 fallback で `deviceorientation.alpha` (= `360 - alpha`)。
+   - センサーが 無いか 許可 されなかった 時は drag / つまみ / 矢印キーで 動く fallback を 継承。
+   - 画面に 「方位：センサー / 手動」 を 表示 (= `#faceMode`)。
+3. **作業 2 歩行検出**:
+   - `devicemotion.accelerationIncludingGravity` の magnitude から 重力 9.8 を 引いた peak detection。
+   - しきい値 const + 根拠 コメント:
+     - `WALK_PEAK_G = 2.0` m/s² (= 一般歩行 peak 2-4 m/s² の 下限 catch)
+     - `WALK_MIN_HZ = 1.0` (= 遅歩 60 歩/分)
+     - `WALK_MAX_HZ = 3.0` (= 速歩 180 歩/分、走る も 含む)
+     - `WALK_CONFIRM_SEC = 3.0` (= 3 秒 連続 で 確定、 一瞬 の 揺れ を 誤判定 しない)
+   - 歩行判定 → レーダー と 音 停止、 「立ち止まってから使ってください」 message 表示 (= `#walkMsg`)、 手動 「立ち止まった」 button で 復帰。
+   - 見本の 「歩いている（模擬）」 check box は テスト用に 継承。
+4. **作業 3 江戸 のパブリックドメイン妖怪画**:
+   - 1 枚 land (= `data/yokai/sekien-01.jpg`、 674x800、 88 KB)。 鳥山石燕 *The Magnifying Glass* (ca. 1775)、 Metropolitan Museum of Art Accession JP1399、 CC0 1.0 Universal。 原画像 (= 3370x4000、 3.2 MB) を Pillow で 縮小。
+   - `data/yokai-credits.json` に 書名 / 作者 / 刊行年 / 所蔵機関 / Accession 番号 / 元 URL / Wikimedia URL / ライセンス証拠 / 確認日 (JST 実測) を 記録。
+   - 画面には 気配 が 現れた 時に 妖怪画 と 出典を 表示 (= `#yokaibox`、 reveal panel 内)。
+   - directive 「5-10 枚」 に 対し 1 枚 のみ land (= 候補 2 件 中 1 件 は Wikimedia Commons 原 upload truncated 検知 で skip)、 追加 は 別 arc。 詳細は `data/yokai-credits.json` の `skipped_candidates` + `honest_scope`。
+5. **404 ページ `404.html` を land**: Cloudflare Pages が root の `404.html` を 存在しない path の fallback に 自動 配信 (= HTTP 404 ステータス)。 位置情報 / 地図 / 計算 は 使わず、 トップへの link のみ。
+6. **トップページ `index.html` の 更新**:
+   - title / lead / footer を v0.4 → v0.5 bump。
+   - 入口 2 枚: 部屋の版 (= `<a href="heya.html">`、 link 化)、 避難の盤 (= `<a href="hinan.html">`、 変更なし)。
+   - 注意書き 3 block: 避難の盤 (= v0.4 継承) + 部屋の版 (= 新規、 「気配の方角は作者が決めた式や乱数で出した」 + 「屋内で立ち止まって」) + 位置情報 (= 「部屋の版 では 地図 を 使わず、 位置情報・マイク・カメラ も 使いません」 を 追記)。
+   - 出典 段落: SunCalc + 妖怪画 の 2 項目 を 追加 (= v0.4 で 削除 された SunCalc は 部屋の版 で 復活)、 `data/yokai-credits.json` へ の link。
+7. **位置情報の統一文**:
+   - `index.html` + `hinan.html` の 既存 統一文 (= 「OpenStreetMap と 国土地理院」) は v0.3 の まま **保持**。
+   - 新 `heya.html` は 地図 を 使わない ため 独自 の 短い 統一文: 「位置情報は取得しません・送信しません・保存しません。方位と加速度も端末の中で処理するだけで、送信も保存もしません。マイク・カメラは使いません。」 (= directive 2026-12-11 「heya.html の位置情報の文に「マイク・カメラは使いません。」を一文加えて」 準拠)。
+8. **避難の盤 (`hinan.html`) は v0.4 の まま 無触** (= directive 「避難の盤は今のまま変えない」 継承)。
+9. **worktree 削除 の 決まり の 遵守**: 本 arc で は step2849 worktree + branch + remote branch 3 つ を そのまま 保持 (= STEP 2696 既定 + 本人 2026-12-11 「worktree フォルダ は 無断 で 消さない」 feedback 準拠)。 新 worktree は `step2852-chiten-no-ban-v05-heya`。
