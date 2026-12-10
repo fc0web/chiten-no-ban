@@ -1,29 +1,22 @@
 {
-  "version": "v0.5",
-  "note": "江戸 の 妖怪 画 の パブリックドメイン 画像。 本 arc (v0.5) で land した 分 のみ 記載。 候補 として 挙がった が source 側 の 事情 で skip した もの は 「skipped_candidates」 を 参照。",
-  "entries": [
+  "version": "v0.5-corrigendum (c)",
+  "note": "江戸の妖怪画は所蔵機関で確かめたものから順に追加します。",
+  "entries": [],
+  "skipped_candidates": [
     {
-      "id": "sekien-01",
-      "file": "data/yokai/sekien-01.jpg",
-      "size_px": "674x800",
-      "size_bytes": 90082,
-      "resized_from_px": "3370x4000",
+      "id": "sekien-01-removed",
+      "removed_in": "v0.5-corrigendum (c)",
       "title": "The Magnifying Glass (虫眼鏡)",
       "author": "Toriyama Sekien (鳥山 石燕、 1712-1788)",
       "created_year": "ca. 1775",
       "holding_institution": "The Metropolitan Museum of Art, New York (Met)",
       "accession_number": "JP1399",
-      "acquisition": "Rogers Fund, 1922",
       "source_url": "https://www.metmuseum.org/art/collection/search/55407",
       "wikimedia_url": "https://commons.wikimedia.org/wiki/File:MET_DP130183.jpg",
-      "download_url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/MET_DP130183.jpg",
-      "license": "CC0 1.0 Universal (Public Domain Dedication)",
-      "license_evidence": "Met Open Access policy (= CC0 全画像 自由 利用 ・ 出典 表記 推奨) + Wikimedia Commons PD-Art tag",
-      "verified_date_jst": "2026-12-11",
-      "verified_by_agent": "web-fetch subagent (= session rei-aios-52、 2026-12-11)"
-    }
-  ],
-  "skipped_candidates": [
+      "license": "CC0 1.0 Universal (Met Open Access + Wikimedia Commons PD-Art)",
+      "skip_reason": "本 作品 は 鳥山 石燕 の 風俗画 (= 編笠 を 被った 人物 が 低 い 卓 の 上 の 細かな 道具 を 覗き込む 情景、 画像 を 直接 観察 で 判定) で、 妖怪画 では ない。 Wikimedia Commons の category も 百鬼夜行 系 無し + 作品 固有 の 説明 無し。 Met 公式 の 作品 説明 は 3 route (= Met 公式 429 + Met API 410 + Wayback tool error) で 入手 不能。 当初 land した が、 本人 判定 (c) で 外した。",
+      "verified_date_jst": "2026-12-11"
+    },
     {
       "id": "sekien-02-candidate",
       "title": "Courtesan and Cherry Branch",
@@ -33,15 +26,15 @@
       "accession_number": "1965.922",
       "source_url": "https://www.artic.edu/artworks/24465",
       "wikimedia_url": "https://commons.wikimedia.org/wiki/File:Toriyama_Sekien_-_Courtesan_and_Cherry_Branch_-_1965.922_-_Art_Institute_of_Chicago.jpg",
-      "download_url": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Toriyama_Sekien_-_Courtesan_and_Cherry_Branch_-_1965.922_-_Art_Institute_of_Chicago.jpg",
-      "intended_license": "CC0 + PD-Art (= Art Institute Chicago Open Access + Wikimedia Commons)",
-      "skip_reason": "Wikimedia Commons 原 upload が 57344 bytes で 固定 return (= 末端 bytes 欠損、 PIL load で truncated 判定)、 下部 の 画像 乱れ 可能性 あり、 directive 「不確か な 候補 は 入れず」 原則 に 沿い 本 arc で は skip。 別 arc で artic.edu 直接 IIIF endpoint (https://api.artic.edu/api/v1/artworks/24465) 経由 再 取得 を 試みる。"
+      "intended_license": "CC0 + PD-Art",
+      "skip_reason": "Wikimedia Commons 原 upload が 57344 bytes 固定 return で PIL が truncated 判定、 下部 画像 乱れ 可能性。 directive 「不確か な 候補 は 入れず」 準拠 で skip。 artic.edu 直接 IIIF endpoint 経由 の 再 取得 は 別 arc。",
+      "verified_date_jst": "2026-12-11"
     }
   ],
   "honest_scope": [
-    "directive 「最初 は 5-10 枚 程度 で よい」 に 対し、 本 arc の land は 1 枚 (= sekien-01 のみ)。 本人 (b) 判断 「採用 候補 2 件 のみ で 本 arc land」 時点 で は 2 件 だった が、 縮小 直前 の 1 件 source 欠損 検知 で 1 件 に 減少。",
-    "追加 画像 (= 2 件 目 以降) の 探索 と land は 別 arc。 候補 供給 元: Commons Gazu Hyakki Yagyō カテゴリ 残 54 files の 個別 license verify、 Art Institute Chicago IIIF endpoint 直接 fetch、 他 美術館 (Boston MFA / BnF / 国立国会図書館 等) の Open Access collection。",
-    "本 credits は directive 原文 「書名 / 作者 / 刊行 年 / 所蔵 機関 / 元 URL / 利用 条件 の 表記 / 確認 した 日 (JST 実測)」 の 全 field を 満たす。"
+    "directive 「最初 は 5-10 枚 程度 で よい」 に 対し、 本 v0.5 arc 時点 で は 0 枚。",
+    "当初 1 枚 (= 鳥山 石燕 Met JP1399 The Magnifying Glass) を land した が、 本人 directive 項目 2 に 沿って 画像 を 直接 観察 した 結果 「風俗画 で 妖怪画 では ない」 と 判定、 v0.5-corrigendum (c) で 削除。",
+    "妖怪画 本来 の 探索 は 別 arc で 進める 予定: 国立国会図書館 デジタル コレクション の 『画図百鬼夜行』 版本 (= 1776 刊 本、 続篇 1779、 今昔画図続百鬼 1780 or 1781、 画図百器徒然袋 1784) 等、 『画図百鬼夜行』 系 を 所蔵 する 機関 から 順 に 確認 する。"
   ],
-  "updated": "2026-12-11T05-20 +0900"
+  "updated": "2026-12-11T06-05 +0900"
 }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>部屋の版 — 気配のレーダー v0.5</title>
-<meta name="description" content="部屋の中で、今日の式が指す方角に気配を探す音のレーダー。本物の方位センサーと歩行検出に対応。江戸のパブリックドメイン妖怪画を添える。地点の盤 fc0web/chiten-no-ban v0.5。">
+<meta name="description" content="部屋の中で、今日の式が指す方角に気配を探す音のレーダー。本物の方位センサーと歩行検出に対応。江戸の妖怪画は確かめたものから順に追加します。地点の盤 fc0web/chiten-no-ban v0.5。">
 <style>
 :root{color-scheme:dark;--bg:#0d1020;--bg2:#151a30;--line:#2c3354;--paper:#efe4c8;--ink:#e8e3d4;--muted:#9a98a8;--shu:#d24a32;--gold:#c9a45a;--glow:#9fe3c8}
 *{box-sizing:border-box;min-width:0}
@@ -40,11 +40,6 @@ label{color:var(--muted);font-size:15px}
 .reveal svg{width:140px;height:140px}
 .reveal .name{font-size:22px;color:var(--paper);line-height:1.2}
 .reveal .say{font-size:15px;color:#cfc8b4;margin-top:6px;letter-spacing:.06em}
-.yokaibox{grid-column:1/-1;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);display:none}
-.yokaibox.on{display:block}
-.yokaibox img{max-width:100%;height:auto;max-height:240px;display:block;margin:0 auto;border:1px solid var(--line);border-radius:6px;background:#efe4c8}
-.yokaibox .credit{color:var(--muted);font-size:12px;margin-top:6px;line-height:1.55;text-align:center}
-.yokaibox .credit a{color:var(--glow)}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
 td.n{text-align:right;font-variant-numeric:tabular-nums}
@@ -59,7 +54,7 @@ footer a{color:var(--glow)}
 <body>
 <header>
   <h1>部屋の版 — 気配のレーダー</h1>
-  <p class="lead">今日の式が、部屋のどの方角に「気配」を置いたかを、音で探します。向きを合わせるほど音が速くなり、ぴったり合うと何かが現れます。v0.5 では本物の方位センサーと、歩いているかどうかの検出に対応しました。江戸のパブリックドメイン妖怪画を添えます。</p>
+  <p class="lead">今日の式が、部屋のどの方角に「気配」を置いたかを、音で探します。向きを合わせるほど音が速くなり、ぴったり合うと何かが現れます。v0.5 では本物の方位センサーと、歩いているかどうかの検出に対応しました。江戸の妖怪画は確かめたものから順に追加します。</p>
 </header>
 
 <main class="wrap">
@@ -93,10 +88,6 @@ footer a{color:var(--glow)}
     <div class="reveal" id="reveal" aria-live="polite">
       <svg id="being" viewBox="-70 -70 140 140" aria-hidden="true"></svg>
       <div><div class="name" id="bName">まだ何も現れていません</div><div class="say" id="bSay">向きを合わせてください。</div><div class="note" id="bKind"></div></div>
-      <div class="yokaibox" id="yokaibox">
-        <img id="yokaiImg" alt="" loading="lazy">
-        <div class="credit" id="yokaiCredit"></div>
-      </div>
     </div>
     <div class="row">
       <button id="feltYes">気配を感じた</button>
@@ -135,8 +126,8 @@ footer a{color:var(--glow)}
 
 <footer>
   <p>部屋の版（気配のレーダー）v0.5 ／ 計算と音と妖怪画の表示はすべてこのページの中で行っています。アクセス解析なし・ログインなし・有料 API なし。</p>
-  <p>外部から読み込むもの：<a href="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js" target="_blank" rel="noopener noreferrer">SunCalc</a>（月・太陽の方角計算、MIT License）のみ。妖怪画は repo 内の <code>data/yokai/</code> から読み込みます（直リンクなし）。</p>
-  <p>妖怪画の出典：鳥山石燕 <em>The Magnifying Glass</em>（ca. 1775）ほか、Metropolitan Museum of Art（Accession JP1399、CC0 1.0）。全出典は <a href="data/yokai-credits.json" target="_blank" rel="noopener noreferrer">data/yokai-credits.json</a> を参照。</p>
+  <p>外部から読み込むもの：<a href="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js" target="_blank" rel="noopener noreferrer">SunCalc</a>（月・太陽の方角計算、MIT License）のみ。</p>
+  <p>江戸の妖怪画は確かめたものから順に追加します。現在の追加分は <a href="data/yokai-credits.json" target="_blank" rel="noopener noreferrer">data/yokai-credits.json</a> を参照（本 v0.5 arc 時点では 0 件）。</p>
   <p>コード・ライセンス：<a href="https://github.com/fc0web/chiten-no-ban" target="_blank" rel="noopener noreferrer">GitHub fc0web/chiten-no-ban</a>（MIT）／ トップへ：<a href="/">地点の盤</a></p>
 </footer>
 
@@ -155,12 +146,10 @@ const KIND={den:"伝承の式",ten:"天文の計算",aso:"遊びの式",ran:"乱
 const HEIGHT=["床の近く","目の高さ","天井の近く"];
 let randSeed=Math.random();
 
-/* 江戸 の パブリックドメイン 妖怪 画 (= data/yokai-credits.json と 同期)。
-   v0.5 で land した 分 のみ 記載、 追加 は 別 arc。 */
-const YOKAI_IMAGES=[
-  {id:"sekien-01",file:"data/yokai/sekien-01.jpg",title:"The Magnifying Glass",author:"鳥山 石燕",year:"ca. 1775",holder:"Metropolitan Museum of Art",accession:"JP1399",source_url:"https://www.metmuseum.org/art/collection/search/55407",license:"CC0 1.0"}
-];
-function pickYokai(seed){if(!YOKAI_IMAGES.length)return null;return YOKAI_IMAGES[fnv(seed+"|yokai")%YOKAI_IMAGES.length];}
+/* 江戸 の パブリックドメイン 妖怪 画: v0.5-corrigendum (c) で 全 削除。
+   当初 land した 1 枚 (= 鳥山 石燕 Met JP1399) は 風俗画 で 妖怪画 では なかった ため 外した。
+   妖怪画 本来 の 探索 は 別 arc で (= 国立国会図書館 デジタル コレクション の 『画図百鬼夜行』 版本 等 から)。
+   data/yokai-credits.json の entries は 空 の まま、 確かめた もの から 順 に 追加 する。 */
 
 function today(){const n=new Date();return{n,key:n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0"),doy:Math.floor((n-new Date(n.getFullYear(),0,0))/864e5)};}
 function moonAge(d){const ref=Date.UTC(2000,0,6,18,14),s=29.530588853;return(((d-ref)/864e5)%s+s)%s;}
@@ -272,14 +261,8 @@ function draw(){
 function interval(){return Math.round(80+diff()/180*900);}
 function showBeing(){shown=true;const b=cur.being;$("being").innerHTML=b.svg;$("being").style.opacity=1;
   $("bName").textContent=b.name+"（"+b.k+"）";$("bSay").textContent=b.say;$("bKind").textContent=dirName(cur.b)+"・"+HEIGHT[cur.h]+"に現れました。式："+FORMULAS[fi].nm;
-  const y=pickYokai(cur.seed+"|"+FORMULAS[fi].id);
-  if(y){
-    $("yokaiImg").src=y.file;$("yokaiImg").alt=y.title+"（"+y.author+"）";
-    $("yokaiCredit").innerHTML=`<em>${y.title}</em>（${y.author}、${y.year}）／所蔵：${y.holder}（Accession ${y.accession}、${y.license}）／<a href="${y.source_url}" target="_blank" rel="noopener noreferrer">出典</a>`;
-    $("yokaibox").classList.add("on");
-  }
   if(audioOn)chime();}
-function hideBeing(){$("being").style.opacity=.15;$("bName").textContent=walking?"歩いている間は現れません":"まだ何も現れていません";$("bSay").textContent=walking?"立ち止まると、また聞こえます。":"向きを合わせてください。";$("bKind").textContent="";$("yokaibox").classList.remove("on");}
+function hideBeing(){$("being").style.opacity=.15;$("bName").textContent=walking?"歩いている間は現れません":"まだ何も現れていません";$("bSay").textContent=walking?"立ち止まると、また聞こえます。":"向きを合わせてください。";$("bKind").textContent="";}
 
 /* 音 */
 function ac(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);}if(AC.state==="suspended")AC.resume();return AC;}

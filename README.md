@@ -1,6 +1,19 @@
 # 地点の盤（藤本版ランドノーティカ） v0.5
 
-数学・科学・民俗の式で地点を決める「机上の探検」の盤。v0.5 で部屋の版（気配のレーダー）を land、本物の方位センサー + 歩行検出 + 江戸のパブリックドメイン妖怪画に対応。避難の盤は国土地理院の色別標高図で表示する。
+数学・科学・民俗の式で地点を決める「机上の探検」の盤。v0.5 で部屋の版（気配のレーダー）を land、本物の方位センサー + 歩行検出に対応。江戸の妖怪画は確かめたものから順に追加します。避難の盤は国土地理院の色別標高図で表示する。
+
+> **v0.5 中 の 画像 差し替え**: v0.5 で 一度 入れた 画像 (= 鳥山石燕 Met JP1399 *The Magnifying Glass*、 1 枚) は、 画像 を 直接 観察 した 結果 「石燕 の 風俗画 で 妖怪画 では ない」 と 判定 し、 本 arc 中 に 外した。 妖怪画 本来 の 探索 は 別 arc で (= 国立国会図書館 デジタル コレクション 等 の 『画図百鬼夜行』 版本 所蔵 機関 から)。
+
+## 公開 方法
+
+このリポジトリは **GitHub ↔ Cloudflare Pages の auto-deploy 連携 が 未設定** です。 push しても CF Pages の 自動 build は **走りません**。 公開 は **手動 の `wrangler pages deploy`**:
+
+```bash
+cd <repo root>
+npx wrangler pages deploy . --project-name chiten-no-ban --branch main
+```
+
+(= v0.1-v0.5 全 arc で 同 方式)。 設計メモ v0 (2026-12-09) にも 同 内容 を 追記。
 
 - 公開 site: https://chiten-no-ban.pages.dev/
 - 設計メモ v0: `藤本版ランドノーティカ（地点の盤）設計メモ v0`（2026-12-09）
@@ -15,7 +28,7 @@
 - **遊びの盤** (`asobi.html`) — **v0.4 で 公開停止、 v0.5 で 無触**。 現状は トップページへ 5 秒で戻る 短い 案内ページ のみ。 中身 (= 3 層 + 名所 + 月齢) は private repo に 移動。
 - **避難の盤** (`hinan.html`) — 公的データのみを扱う盤 (v0.3 から 国土地理院の色別標高図の 切り替え 層 + 「避難場所の一覧は準備中です」 message、 v0.4 + v0.5 で 内容 変更 なし)
 - **404 ページ** (`404.html`) — **v0.5 で land**。 存在しない URL に対して Cloudflare Pages が 404 ステータスで自動配信。
-- **妖怪画** (`data/yokai/*.jpg` + `data/yokai-credits.json`) — **v0.5 で land**。 江戸のパブリックドメイン画像（所蔵機関の明示を確認したもののみ）。 本 arc land 分 = 1 枚（鳥山石燕 *The Magnifying Glass*、Met Accession JP1399、CC0）。
+- **妖怪画** (`data/yokai/*.jpg` + `data/yokai-credits.json`) — **v0.5 時点 で 0 枚**。 当初 1 枚 (= 鳥山石燕 *The Magnifying Glass*、 Met JP1399、 CC0) を land した が、 風俗画 で 妖怪画 では なかった ため 本 arc 中 に 外した。 江戸の妖怪画は 確かめたものから順に追加します。
 
 ## 守っていること
 
@@ -36,7 +49,7 @@
 | タイル画像 | OpenStreetMap (避難の盤のみ) | ODbL（タイル使用方針あり） | tile.openstreetmap.org |
 | 色別標高図タイル (避難の盤のみ) | 国土地理院 地理院タイル (色別標高図) | 国土地理院コンテンツ利用規約 (PDL1.0) ／ リアルタイム読み込みは出典明示のみで申請不要 | cyberjapandata.gsi.go.jp |
 | 月・太陽方角計算 | SunCalc 1.9.0 (部屋の版のみ) | MIT License | cdn.jsdelivr.net（v0.4 で削除、v0.5 で heya.html に復活） |
-| 妖怪画 (部屋の版のみ) | 鳥山石燕 *The Magnifying Glass* ほか、Metropolitan Museum of Art | CC0 1.0 Universal（Met Open Access）／詳細は `data/yokai-credits.json` | 同一オリジン `data/yokai/*.jpg`（直リンクなし） |
+| 妖怪画 (部屋の版のみ) | 江戸のパブリックドメイン画像（所蔵機関で確かめたもののみ） | 各作品の所蔵機関表記に従う（CC0 / PD-Art 等）／詳細は `data/yokai-credits.json` | 同一オリジン `data/yokai/*.jpg`（直リンクなし）／**本 v0.5 arc 時点では 0 件** |
 
 v0.4 で 遊びの盤 を 公開停止 し、 SunCalc + 名所座標 (= `data/spots.json`) は 公開 repo から 外した (= private repo [fc0web/chiten-no-ban-earth](https://github.com/fc0web/chiten-no-ban-earth) に 保存)。v0.5 で SunCalc は `heya.html`（部屋の版）に復活（月・太陽の方角計算、緯度・経度は手入力・端末内処理のみ）、名所座標は v0.4 の方針を継承して公開 repo に戻さない。
 
@@ -134,10 +147,10 @@ v0.4 で 遊びの盤 を 公開停止 し、 SunCalc + 名所座標 (= `data/sp
    - 歩行判定 → レーダー と 音 停止、 「立ち止まってから使ってください」 message 表示 (= `#walkMsg`)、 手動 「立ち止まった」 button で 復帰。
    - 見本の 「歩いている（模擬）」 check box は テスト用に 継承。
 4. **作業 3 江戸 のパブリックドメイン妖怪画**:
-   - 1 枚 land (= `data/yokai/sekien-01.jpg`、 674x800、 88 KB)。 鳥山石燕 *The Magnifying Glass* (ca. 1775)、 Metropolitan Museum of Art Accession JP1399、 CC0 1.0 Universal。 原画像 (= 3370x4000、 3.2 MB) を Pillow で 縮小。
-   - `data/yokai-credits.json` に 書名 / 作者 / 刊行年 / 所蔵機関 / Accession 番号 / 元 URL / Wikimedia URL / ライセンス証拠 / 確認日 (JST 実測) を 記録。
-   - 画面には 気配 が 現れた 時に 妖怪画 と 出典を 表示 (= `#yokaibox`、 reveal panel 内)。
-   - directive 「5-10 枚」 に 対し 1 枚 のみ land (= 候補 2 件 中 1 件 は Wikimedia Commons 原 upload truncated 検知 で skip)、 追加 は 別 arc。 詳細は `data/yokai-credits.json` の `skipped_candidates` + `honest_scope`。
+   - **本 v0.5 arc 時点 で 0 枚 land**。 当初 1 枚 (= 鳥山石燕 *The Magnifying Glass* Met JP1399) を land した が、 本人 directive 項目 2 に 沿って 画像 を 直接 観察 した 結果 「石燕 の 風俗画 で 妖怪画 では ない」 と 判定、 v0.5-corrigendum (c) で 外した (= `data/yokai/sekien-01.jpg` を `git rm`、 heya.html の 画像 UI + 出典 行 を 削除、 credits.json を 空 entries + 注記 に 置換)。
+   - Met 公式 作品 説明 の 原文 入手 は 3 route で 失敗 (= Met 公式 HTTP 429 + Met Collection API `/search` HTTP 410 + Wayback Machine Claude Code tool-side 制約)、 Commons の file info + 画像 直接 観察 で 判定。
+   - `data/yokai-credits.json` の `entries` は 空、 `skipped_candidates` に 2 件 (= sekien-01 removed in v0.5-corrigendum (c) + sekien-02 Art Institute Chicago truncated source) を 記録。
+   - 妖怪画 本来 の 探索 は 別 arc で: 国立国会図書館 デジタル コレクション の 『画図百鬼夜行』 版本 (= 1776 刊 本、 続篇 1779、 今昔画図続百鬼 1780 or 1781、 画図百器徒然袋 1784) 等、 『画図百鬼夜行』 系 を 所蔵 する 機関 から 順 に 確認 する。
 5. **404 ページ `404.html` を land**: Cloudflare Pages が root の `404.html` を 存在しない path の fallback に 自動 配信 (= HTTP 404 ステータス)。 位置情報 / 地図 / 計算 は 使わず、 トップへの link のみ。
 6. **トップページ `index.html` の 更新**:
    - title / lead / footer を v0.4 → v0.5 bump。
