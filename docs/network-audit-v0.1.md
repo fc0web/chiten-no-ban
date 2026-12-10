@@ -1,5 +1,11 @@
-# 通信記録 — 地点の盤 v0.1 → v0.2 (2026-12-10)
+# 通信記録 — 地点の盤 v0.1 → v0.2 → v0.3 (2026-12-10)
 
+> **v0.3 追記** (2026-12-10T21-59 以降): 避難の盤 (hinan.html) に国土地理院の色別標高図タイル (`https://cyberjapandata.gsi.go.jp/xyz/relief/{z}/{x}/{y}.png`、zoom 5-15) を overlay layer として追加 (= 既定 OFF、閲覧者が ON にした時のみ送信域が増える)。地図画像の読み込み先が 1 つ増えるため、画面に出す統一文を次のとおり書き換えた。
+>
+> > 「現在地の座標は、この端末の中で計算に使うだけで、送信・保存しません。ただし地図を表示するため、表示している範囲の地図画像を OpenStreetMap と国土地理院から読み込みます。そのため、おおよその表示範囲は OpenStreetMap と国土地理院に伝わります。」
+>
+> 色別標高図 overlay が ON の時のみ、表示域の tile x/y/z が `cyberjapandata.gsi.go.jp` にも送られる (= 既定 OFF なので何もしなければ送られない)。avoidence は OFF のまま使うか、別タブで地理院地図を開かずに閉じれば済む。利用条件は国土地理院コンテンツ利用規約 + PDL1.0 (= 「リアルタイム読み込みは出典明示のみで申請不要」、2026-12-10 JST 確認)。指定緊急避難場所データは本 v0.3 では入れていない (= `hinanmap.gsi.go.jp` が本 session 時点で両方向不到達、代替 open data も特定未確認、directive の stop-gate に準拠)。
+>
 > **v0.2 追記** (2026-12-10T08-20 頃 以降): 画面に出す「位置情報」の説明文を次の統一文に揃えた (= 藤本さん directive)。本 doc の分析結果 (GPS 外部送信なし + OSM に表示域の tile 座標が伝わる) に沿う言い方になった。
 >
 > > 「現在地の座標は、この端末の中で計算に使うだけで、送信・保存しません。ただし地図を表示するため、表示している範囲の地図画像を OpenStreetMap から読み込みます。そのため、おおよその表示範囲は OpenStreetMap に伝わります。」
@@ -22,6 +28,7 @@
 | `cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.min.js` | `<script src>` SRI 付 | 月齢計算ライブラリ | なし (IP アドレスのみ) |
 | `tile.openstreetmap.org/{z}/{x}/{y}.png` | `<img>` (Leaflet 内部) | 地図タイル画像 | **表示域の tile x/y/z を送る (GPS ではなく地図の表示中心)** |
 | `data/spots.json` | `fetch` | 名所座標の JSON (同一オリジン) | なし (サーバーへ出ない) |
+| `cyberjapandata.gsi.go.jp/xyz/relief/{z}/{x}/{y}.png` | `<img>` (Leaflet 内部、hinan.html のみ、既定 OFF) | 色別標高図タイル | **ON 時のみ表示域の tile x/y/z を送る (GPS ではなく地図の表示中心、v0.3 で追加)** |
 
 ## 「位置情報が外へ送られていない」の線引き
 

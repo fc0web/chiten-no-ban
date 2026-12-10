@@ -1,10 +1,10 @@
-# 地点の盤（藤本版ランドノーティカ） v0.2
+# 地点の盤（藤本版ランドノーティカ） v0.3
 
 数学・科学・民俗の式で地点を決め、その場所と式の根拠を地図の上で見せる「机上の探検」の盤。
 
 - 公開 site: https://chiten-no-ban.pages.dev/
 - 設計メモ v0: `藤本版ランドノーティカ（地点の盤）設計メモ v0`（2026-12-09）
-- rei-aios 内 arc 記録: STEP 2836（v0.1 initial land、2026-12-10）、STEP 2840（v0.2 corrigendum、2026-12-10）
+- rei-aios 内 arc 記録: STEP 2836（v0.1 initial land、2026-12-10）、STEP 2840（v0.2 corrigendum、2026-12-10）、STEP 2845（v0.3 避難の盤に色別標高図の層を載せる、2026-12-10）
 
 ## 盤の構成
 
@@ -35,6 +35,7 @@
 | 地図描画 | Leaflet 1.9.4 | BSD-2-Clause | cdnjs.cloudflare.com |
 | タイル画像 | OpenStreetMap | ODbL（タイル使用方針あり） | tile.openstreetmap.org |
 | 月齢計算 | SunCalc 1.9.0 | BSD-2-Clause | cdn.jsdelivr.net |
+| 色別標高図タイル（避難の盤のみ） | 国土地理院 地理院タイル（色別標高図） | 国土地理院コンテンツ利用規約（PDL1.0）／リアルタイム読み込みは出典明示のみで申請不要 | cyberjapandata.gsi.go.jp |
 | 名所座標 | Wikipedia 日本語版 / OpenStreetMap / 国土地理院 | CC BY-SA 4.0 / ODbL / 測量法 | `data/spots.json` 内に個別記載 |
 
 ## 設計メモ v0 からの変更点（見本 v0 との差分）
@@ -70,9 +71,11 @@
 ## 記録
 
 - v0.1 land: 2026-12-10 07:40 +0900 ± 15 秒
-- v0.2 land: 2026-12-10 (本 arc で公開、時刻は commit msg + wrangler deployment list を参照)
+- v0.2 land: 2026-12-10 08:28 +0900
+- v0.3 land: 2026-12-10 (本 arc で公開、時刻は commit msg + wrangler deployment list を参照)
 - rei-aios STEP 2836（v0.1 initial、worktree: `step2836-chiten-no-ban-v01`）
 - rei-aios STEP 2840（v0.2 corrigendum、worktree: `step2840-chiten-no-ban-v02`）
+- rei-aios STEP 2845（v0.3 避難の盤に色別標高図の層、worktree: `step2845-chiten-no-ban-v03`）
 
 ## v0.2 で直したこと（2026-12-10 藤本さん directive）
 
@@ -82,3 +85,16 @@
    - 設計メモ 6 章「位置情報」の文も v0.2 のこの統一文で読み替える。
 2. **用語訂正**: docs/moon-age-diff-v0.1.md + README + 本セッション内の報告文 + 外部 repo commit `db10c72` body で「見本 FNV 近似」と書いた部分を、「見本の簡易計算（2000-01-06 の新月を基準にした朔望月の線形計算）」に統一。FNV を使っているのは「今日の地点」の式のみ（日付文字列を疑似乱数化、月齢の計算とは無関係）。既 land commit は immutable、本 arc の新 commit で訂正を明示。
 3. **3 つの式の計算過程が画面に表示されることを確認** (= asobi.html の `pre#today-steps` / `#kimon-steps` / `#golden-steps`、v0.1 から実装済み、v0.2 で実 render verify)。
+
+## v0.3 で入れたこと（2026-12-10 藤本さん directive）
+
+1. **避難の盤に色別標高図の切り替え層を載せる** (= hinan.html 全面 rewrite)
+   - 国土地理院の色別標高図タイル (`https://cyberjapandata.gsi.go.jp/xyz/relief/{z}/{x}/{y}.png`、zoom 5-15) を Leaflet の overlay layer として追加、右上の `L.control.layers` で ON/OFF 切替可。
+   - 既定表示は OpenStreetMap のみ（色別標高図は OFF）。閲覧者がチェックで重ねる。
+   - 既定 center = 東京駅 `[35.6812, 139.7671]`、既定 zoom = 11。
+2. **避難場所の一覧は入れない、準備中 message を明記** (= hinan.html 内 "避難場所の一覧は準備中です。お住まいの市区町村のハザードマップと避難場所の情報をご確認ください。" + 国土地理院 ハザードマップ ポータル リンク)。
+3. **位置情報の統一文に国土地理院を書き足す** (= 「OpenStreetMap」 の 2 箇所を 「OpenStreetMap と国土地理院」 に、全 3 ページ 5 箇所で統一)
+   - 統一文: 「現在地の座標は、この端末の中で計算に使うだけで、送信・保存しません。ただし地図を表示するため、表示している範囲の地図画像を OpenStreetMap と国土地理院から読み込みます。そのため、おおよその表示範囲は OpenStreetMap と国土地理院に伝わります。」
+4. **色別標高図の出典・利用条件・取得日を hinan.html に明記** (= 「出典：国土地理院ウェブサイト（地理院タイル・色別標高図）」、国土地理院コンテンツ利用規約へのリンク、規約ページ確認日 2026-12-10 JST)。
+5. **想定区域の外でも災害は起こる旨の文を残す** (= hinan.html 注意書き、v0.1 + v0.2 からの文を保持)。
+6. **指定緊急避難場所データは今回入れなかった** (= hinanmap.gsi.go.jp が本 session 時点で両方向から不到達、代替 open data も dataset 特定が未確認、directive の「条件が確認できないもの、手作業のダウンロードが必要なものは、使う前に報告して止まる」に準拠して本 v0.3 では scope から除外、本人 directive (d) scope 縮小 を採用)。
