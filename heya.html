@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>部屋の版 — 気配のレーダー v0.5</title>
-<meta name="description" content="部屋の中で、今日の式が指す方角に気配を探す音のレーダー。本物の方位センサーと歩行検出に対応。江戸の妖怪画は確かめたものから順に追加します。地点の盤 fc0web/chiten-no-ban v0.5。">
+<title>部屋の版 — 気配のレーダー v0.6</title>
+<meta name="description" content="部屋の中で、今日の式が指す方角に気配を探す音のレーダー。v0.6 で「目隠しの答え合わせ」モードを追加（式の種類は毎回 4 分の 1 ずつ、答えるまで非表示）。本物の方位センサーと歩行検出に対応。答えの記録はこの端末の中にだけ残り、送信しません。地点の盤 fc0web/chiten-no-ban v0.6。">
 <style>
 :root{color-scheme:dark;--bg:#0d1020;--bg2:#151a30;--line:#2c3354;--paper:#efe4c8;--ink:#e8e3d4;--muted:#9a98a8;--shu:#d24a32;--gold:#c9a45a;--glow:#9fe3c8}
 *{box-sizing:border-box;min-width:0}
@@ -12,7 +12,8 @@ body{margin:0;background:radial-gradient(ellipse at 50% 0%,#1b2140 0%,#0d1020 60
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 header{padding:22px max(4vw,16px) 6px}
 h1{margin:0;font-size:clamp(26px,4vw,38px);line-height:1.1;letter-spacing:.06em;color:var(--paper)}
-.lead{margin:6px 0 0;color:var(--muted);font-size:15px}
+.lead{margin:6px 0 0;color:var(--muted);font-size:15px;max-width:72ch}
+.lead b{color:var(--paper);font-weight:600}
 .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;padding:14px max(4vw,16px) 40px;max-width:1240px;margin:0 auto}
 @media (max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
 .panel{background:linear-gradient(var(--bg2),#11152a);border:1px solid var(--line);border-radius:14px;padding:16px}
@@ -25,7 +26,7 @@ h2{margin:0 0 10px;font-size:18px;color:var(--gold);letter-spacing:.05em}
 .mode.sensor-on{color:var(--glow);border-color:var(--glow)}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
 button,select,input{font:inherit;font-size:16px;color:var(--ink);background:#0b0e1c;border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-height:44px}
-button{cursor:pointer}button:hover{border-color:var(--gold)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button{cursor:pointer}button:hover:not(:disabled){border-color:var(--gold)}button:disabled{opacity:.4;cursor:not-allowed}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .on{background:var(--gold);color:#1a1405;border-color:var(--gold)}
 input[type=range]{accent-color:var(--shu);flex:1;min-height:auto;padding:0}
 label{color:var(--muted);font-size:15px}
@@ -42,24 +43,66 @@ label{color:var(--muted);font-size:15px}
 .reveal .say{font-size:15px;color:#cfc8b4;margin-top:6px;letter-spacing:.06em}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
-td.n{text-align:right;font-variant-numeric:tabular-nums}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .caution{border:1px solid #5a3a28;background:#1c1210;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.7;color:#ead9c4;margin-top:16px}
 .caution b{color:var(--shu)}
 .caution h3{margin:0 0 8px;font-size:15px;color:var(--shu);letter-spacing:.04em}
 .walk{color:var(--shu);font-weight:700}
 footer{color:var(--muted);font-size:12px;line-height:1.7;padding:14px max(4vw,16px) 40px;max-width:1240px;margin:0 auto;border-top:1px solid var(--line)}
 footer a{color:var(--glow)}
+
+/* === v0.6 追加: モード切替 UI === */
+.modeswitch{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}
+.modeswitch button{flex:1 1 140px;padding:10px 14px;border:1px solid var(--line);background:#0b0e1c;border-radius:10px;color:var(--muted);font-size:15px;min-height:44px}
+.modeswitch button.on{background:var(--gold);color:#1a1405;border-color:var(--gold);font-weight:700}
+.modeswitch button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* === v0.6 追加: モード 別 要素 の 出し分け === */
+body.mode-blind .normal-only{display:none !important}
+body:not(.mode-blind) .blind-only{display:none !important}
+
+/* === v0.6 追加: 目隠し mode 専用 UI === */
+.trialno{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.trialno b{font-size:22px;color:var(--paper)}
+.blind-answer{margin-top:10px;padding:12px;border-radius:12px;border:1px solid var(--gold);background:#1a1710;display:none}
+.blind-answer.on{display:block}
+.blind-answer b{color:var(--paper)}
+.blind-answer pre{font:13px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;margin:6px 0 0;color:#cfc8b4}
+.krow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;gap:8px;align-items:center;margin:8px 0;font-size:14px}
+.kname{display:inline-block;padding:1px 8px;border-radius:99px;border:1px solid currentColor;font-size:13px;justify-self:start}
+.bar{height:22px;background:#0b0e1c;border:1px solid var(--line);border-radius:6px;overflow:hidden;position:relative}
+.bar i{display:block;height:100%;background:currentColor;opacity:.55}
+.bar span{position:absolute;inset:0;display:flex;align-items:center;padding-left:8px;font-size:12px;color:var(--ink)}
+.num{text-align:right;font-variant-numeric:tabular-nums;color:var(--paper)}
+.verdict{margin:6px 0 2px;padding:10px 12px;border-radius:10px;background:#0b0e1c;border:1px solid var(--line);font-size:14px}
+.verdict b{color:var(--paper)}
+.rules{border:1px solid #5a3a28;background:#1c1210;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.7;color:#ead9c4;margin-top:16px}
+.rules b{color:var(--shu)}
+.rules ul{margin:6px 0 0;padding-left:1.2em}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#csvBox{width:100%;min-height:90px;font:12px ui-monospace,Menlo,monospace;display:none;margin-top:8px}
+details{margin-top:10px}summary{cursor:pointer;color:var(--muted);font-size:14px;min-height:32px;padding:4px 0}
 </style>
 </head>
 <body>
 <header>
   <h1>部屋の版 — 気配のレーダー</h1>
-  <p class="lead">今日の式が、部屋のどの方角に「気配」を置いたかを、音で探します。向きを合わせるほど音が速くなり、ぴったり合うと何かが現れます。v0.5 では本物の方位センサーと、歩いているかどうかの検出に対応しました。江戸の妖怪画は確かめたものから順に追加します。</p>
+  <p class="lead">今日の式が、部屋のどの方角に「気配」を置いたかを、音で探します。向きを合わせるほど音が速くなり、ぴったり合うと何かが現れます。v0.6 で「目隠しの答え合わせ」モードを追加（式の種類は毎回 4 分の 1 ずつの確率で選ばれ、答えるまで表示しません）。本物の方位センサーと、歩いているかどうかの検出に対応。江戸の妖怪画は確かめたものから順に追加します。<b>答えの記録はこの端末の中にだけ残り、送信しません。</b></p>
 </header>
 
 <main class="wrap">
   <section class="panel">
     <h2>レーダー</h2>
+
+    <!-- v0.6: モード 切替 -->
+    <div class="modeswitch" role="tablist" aria-label="モード切替">
+      <button id="modeNormal" class="on" role="tab" aria-selected="true">ふつう</button>
+      <button id="modeBlind" role="tab" aria-selected="false">目隠しの答え合わせ</button>
+    </div>
+
+    <!-- v0.6: 目隠し mode の 回数 counter -->
+    <div class="trialno blind-only"><span>目隠しの試行　<b id="tno">1</b> 回目</span></div>
+
     <div class="radarbox" id="radarbox" tabindex="0" aria-label="レーダー。左右の矢印キーで向きを変えます">
       <svg id="radar" viewBox="-200 -200 400 400" role="img" aria-label="方位のレーダー"></svg>
     </div>
@@ -80,7 +123,7 @@ footer a{color:var(--glow)}
       <button id="sensorBtn">方位センサー・歩行検出を使う</button>
       <label><input id="walkChk" type="checkbox"> 歩いている（模擬）</label>
     </div>
-    <p class="note" id="sensorNote">ボタンを押すと、方位センサー（iOS では許可を求めます）と歩行の加速度検出が有効になります。使えない端末ではレーダーをドラッグして向きを変えてください。</p>
+    <p class="note" id="sensorNote">ボタンを押すと、方位センサー（iOS では許可を求めます）と歩行の加速度検出が有効になります。使えない端末では、レーダーをドラッグ、つまみ、または左右の矢印キーで向きを変えてください。</p>
     <div class="walkmsg" id="walkMsg" role="status" aria-live="polite">
       <b>歩いていると判定しました。</b> 立ち止まってから、下の「立ち止まった」ボタンを押してください。歩きながら使うと、転倒や事故の原因になります。
       <div class="row" style="margin-top:8px"><button id="walkResumeBtn">立ち止まった</button></div>
@@ -90,31 +133,79 @@ footer a{color:var(--glow)}
       <div><div class="name" id="bName">まだ何も現れていません</div><div class="say" id="bSay">向きを合わせてください。</div><div class="note" id="bKind"></div></div>
     </div>
     <div class="row">
-      <button id="feltYes">気配を感じた</button>
-      <button id="feltNo">感じなかった</button>
-      <button id="copyBtn">Claude に伝える文をコピー</button>
+      <button id="feltYes" disabled>気配を感じた</button>
+      <button id="feltNo" disabled>感じなかった</button>
+      <button id="copyBtn" class="normal-only">Claude に伝える文をコピー</button>
     </div>
     <p class="note" id="copyNote"></p>
+    <p class="note blind-only" id="blindAnsNote">気配が現れると、答えられるようになります。</p>
+
+    <!-- v0.6: 目隠し mode の 答え 明かし reveal -->
+    <div class="blind-answer blind-only" id="blindAnswer" aria-live="polite">
+      <div>この回の式は <b id="aName"></b>（<b id="aKind"></b>）でした。あなたの答え：<b id="aYou"></b></div>
+      <pre id="aSteps"></pre>
+      <div class="row"><button id="blindNext">次の回へ</button></div>
+    </div>
   </section>
 
   <section class="panel">
-    <h2>今日の式</h2>
-    <div class="row">
-      <label for="fsel">式</label>
-      <select id="fsel"></select>
-      <button id="redraw">乱数を引き直す</button>
-    </div>
-    <div class="row">
-      <label for="lat">天文の式に使う緯度・経度</label>
-      <input id="lat" type="number" step="0.01" value="35.68" style="width:110px">
-      <input id="lng" type="number" step="0.01" value="139.77" style="width:120px">
-    </div>
-    <p class="note">緯度・経度は月と太陽の方角の計算にだけ使い、端末の中で処理するだけでどこにも送りません。現在地（GPS）は使いません。</p>
-    <pre class="steps" id="steps"></pre>
+    <!-- normal mode: 従来 v0.5 の 「今日の式」 + tally -->
+    <div class="normal-only">
+      <h2>今日の式</h2>
+      <div class="row">
+        <label for="fsel">式</label>
+        <select id="fsel"></select>
+        <button id="redraw">乱数を引き直す</button>
+      </div>
+      <div class="row">
+        <label for="lat">天文の式に使う緯度・経度</label>
+        <input id="lat" type="number" step="0.01" value="35.68" style="width:110px">
+        <input id="lng" type="number" step="0.01" value="139.77" style="width:120px">
+      </div>
+      <p class="note">緯度・経度は月と太陽の方角の計算にだけ使い、端末の中で処理するだけでどこにも送りません。現在地（GPS）は使いません。</p>
+      <pre class="steps" id="steps"></pre>
 
-    <h2 style="margin-top:18px">答え合わせの記録</h2>
-    <p class="note">「気配を感じた」を押した回数を、式の種類ごとに数えます。記録はこの画面を閉じると消えます。</p>
-    <table><thead><tr><th>式の種類</th><th>試した</th><th>感じた</th><th>割合</th></tr></thead><tbody id="tally"></tbody></table>
+      <h2 style="margin-top:18px">答え合わせの記録</h2>
+      <p class="note">「気配を感じた」を押した回数を、式の種類ごとに数えます。記録はこの画面を閉じると消えます。</p>
+      <table><thead><tr><th>式の種類</th><th>試した</th><th>感じた</th><th>割合</th></tr></thead><tbody id="tally"></tbody></table>
+    </div>
+
+    <!-- blind mode: 集計 (バー + verdict) + 最近の記録 + CSV + 決まり -->
+    <div class="blind-only">
+      <h2>式の種類ごとの「感じた」割合</h2>
+      <div id="kinds"></div>
+      <div id="verdicts"></div>
+      <p class="note">差を見分ける目安：乱数が 50%、ある式が 60% なら、種類ごとに約 385 回の答えが要ります（有意水準 5%・検出力 80%）。各種類 30 回未満のうちは判断しません。下の数値は参考の目安で、何回も見比べるほど偶然の「差」が出やすくなります。</p>
+
+      <details>
+        <summary>天文の式に使う緯度・経度</summary>
+        <div class="row">
+          <input id="latBlind" type="number" step="0.01" value="35.68" style="width:110px" aria-label="緯度">
+          <input id="lngBlind" type="number" step="0.01" value="139.77" style="width:120px" aria-label="経度">
+        </div>
+        <p class="note">月と太陽の方角の計算にだけ使い、どこにも送りません。現在地は使いません。</p>
+      </details>
+
+      <h2 style="margin-top:18px">最近の記録</h2>
+      <table><thead><tr><th>回</th><th>式</th><th>種類</th><th>答え</th></tr></thead><tbody id="log"></tbody></table>
+      <div class="tools">
+        <button id="copyCsv">記録を CSV でコピー</button>
+        <button id="clearRec">記録を消す</button>
+      </div>
+      <p class="note" id="toolNote">記録はこのブラウザの中にだけ残ります。送信はしません。ブラウザによっては残らないこともあります。</p>
+      <textarea id="csvBox" readonly aria-label="CSV"></textarea>
+
+      <div class="rules">
+        <b>この実験の決まり</b>
+        <ul>
+          <li>事前の仮説：「伝承・天文・遊びの式は、乱数より『感じた』が多い」。結果を見てから仮説を変えない。</li>
+          <li>式の種類は毎回 4 分の 1 ずつの確率で選ばれ、答えるまで表示しない。</li>
+          <li>現れる存在とチャイムは、どの式でも同じ作り（式とは無関係に選ぶ）。</li>
+          <li>完全な目隠しではない：伝承の式は方角が毎回ほぼ同じなので、慣れると見当がつく。</li>
+          <li>気配の方角は作者が決めた式や乱数で出したもので、何かの存在を示すものではない。屋内で、立ち止まって使う。</li>
+        </ul>
+      </div>
+    </div>
 
     <div class="caution">
       <h3>盤の決まりごと</h3>
@@ -125,9 +216,9 @@ footer a{color:var(--glow)}
 </main>
 
 <footer>
-  <p>部屋の版（気配のレーダー）v0.5 ／ 計算と音と妖怪画の表示はすべてこのページの中で行っています。アクセス解析なし・ログインなし・有料 API なし。</p>
+  <p>部屋の版（気配のレーダー）v0.6 ／ 計算と音と妖怪画の表示はすべてこのページの中で行っています。アクセス解析なし・ログインなし・有料 API なし。</p>
   <p>外部から読み込むもの：<a href="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js" target="_blank" rel="noopener noreferrer">SunCalc</a>（月・太陽の方角計算、MIT License）のみ。</p>
-  <p>江戸の妖怪画は確かめたものから順に追加します。現在の追加分は <a href="data/yokai-credits.json" target="_blank" rel="noopener noreferrer">data/yokai-credits.json</a> を参照（本 v0.5 arc 時点では 0 件）。</p>
+  <p>江戸の妖怪画は確かめたものから順に追加します。現在の追加分は <a href="data/yokai-credits.json" target="_blank" rel="noopener noreferrer">data/yokai-credits.json</a> を参照（v0.5 arc 時点では 0 件、v0.6 でも無触）。</p>
   <p>コード・ライセンス：<a href="https://github.com/fc0web/chiten-no-ban" target="_blank" rel="noopener noreferrer">GitHub fc0web/chiten-no-ban</a>（MIT）／ トップへ：<a href="/">地点の盤</a></p>
 </footer>
 
@@ -138,30 +229,33 @@ footer a{color:var(--glow)}
 const $=id=>document.getElementById(id);
 const rad=d=>d*Math.PI/180;
 const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return h>>>0;};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const BR="子丑寅卯辰巳午未申酉戌亥",ST="甲乙丙丁戊己庚辛壬癸";
 const EHO={0:[75,"東北東"],5:[75,"東北東"],1:[255,"西南西"],6:[255,"西南西"],2:[165,"南南東"],7:[165,"南南東"],4:[165,"南南東"],9:[165,"南南東"],3:[345,"北北西"],8:[345,"北北西"]};
 const DIR8=["北","北東","東","南東","南","南西","西","北西"];
 const dirName=b=>DIR8[Math.round(b/45)%8];
 const KIND={den:"伝承の式",ten:"天文の計算",aso:"遊びの式",ran:"乱数"};
+const KK=["den","ten","aso","ran"];
 const HEIGHT=["床の近く","目の高さ","天井の近く"];
+const SYN3=29.530588853/3;
 let randSeed=Math.random();
 
-/* 江戸 の パブリックドメイン 妖怪 画: v0.5-corrigendum (c) で 全 削除。
-   当初 land した 1 枚 (= 鳥山 石燕 Met JP1399) は 風俗画 で 妖怪画 では なかった ため 外した。
-   妖怪画 本来 の 探索 は 別 arc で (= 国立国会図書館 デジタル コレクション の 『画図百鬼夜行』 版本 等 から)。
-   data/yokai-credits.json の entries は 空 の まま、 確かめた もの から 順 に 追加 する。 */
+/* 江戸 の パブリックドメイン 妖怪 画: v0.5-corrigendum (c) で 全 削除、v0.6 無触。 */
 
 function today(){const n=new Date();return{n,key:n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0"),doy:Math.floor((n-new Date(n.getFullYear(),0,0))/864e5)};}
 function moonAge(d){const ref=Date.UTC(2000,0,6,18,14),s=29.530588853;return(((d-ref)/864e5)%s+s)%s;}
+/* 天文計算 の 緯度経度 は mode 別 の input から 取る (= normal は #lat/#lng、 blind は #latBlind/#lngBlind) */
+function getLat(){const el=uiMode==="blind"?$("latBlind"):$("lat");return+el.value;}
+function getLng(){const el=uiMode==="blind"?$("lngBlind"):$("lng");return+el.value;}
 function astroBearing(kind){
   if(!window.SunCalc)return null;
-  const la=+$("lat").value,lo=+$("lng").value,t=new Date();
+  const la=getLat(),lo=getLng(),t=new Date();
   const p=kind==="moon"?SunCalc.getMoonPosition(t,la,lo):SunCalc.getPosition(t,la,lo);
   return{b:((p.azimuth*180/Math.PI)+180+360)%360,alt:p.altitude*180/Math.PI};
 }
-const SYN3=29.530588853/3;
+
 const FORMULAS=[
- {id:"kimon",k:"den",nm:"鬼門×月齢",f:()=>{const{n}=today(),a=moonAge(n);return{b:45,h:Math.floor(a/SYN3),st:"方角＝鬼門（北東）45°\n月齢＝"+a.toFixed(1)+" 日（簡易計算）→ 高さを三つに分けて "+HEIGHT[Math.floor(a/SYN3)],seed:"kimon"+Math.floor(a)};}},
+ {id:"kimon",k:"den",nm:"鬼門×月齢",f:()=>{const{n}=today(),a=moonAge(n);return{b:45,h:Math.min(2,Math.floor(a/SYN3)),st:"方角＝鬼門（北東）45°\n月齢＝"+a.toFixed(1)+" 日（簡易計算）→ 高さを三つに分けて "+HEIGHT[Math.min(2,Math.floor(a/SYN3))],seed:"kimon"+Math.floor(a)};}},
  {id:"urakimon",k:"den",nm:"裏鬼門",f:()=>{const{key}=today();return{b:225,h:fnv(key+"u")%3,st:"方角＝裏鬼門（南西）225°\n高さ＝日付から決める",seed:"ura"+key};}},
  {id:"eho",k:"den",nm:"今年の恵方",f:()=>{const y=new Date().getFullYear(),si=((y-4)%10+10)%10,bi=((y-4)%12+12)%12,e=EHO[si];return{b:e[0],h:1,st:y+"年は "+ST[si]+BR[bi]+" の年\n十干が "+ST[si]+" なので恵方は "+e[1]+"（"+e[0]+"°）",seed:"eho"+y};}},
  {id:"koku",k:"den",nm:"刻の十二支",f:()=>{const h=new Date().getHours(),i=Math.floor(((h+1)%24)/2);return{b:i*30,h:i%3,st:h+"時は "+BR[i]+" の刻\n子＝北から30°ずつ回って "+(i*30)+"°",seed:"koku"+i};}},
@@ -201,23 +295,26 @@ let sensorActive=false;  /* 方位 センサー の 値 が 届いて いる 間
 let gotAbsolute=false;    /* deviceorientationabsolute が 一度 fire したら 以降 relative を 無視 */
 let walkAutoDetected=false;  /* devicemotion 由来 の 自動 歩行 検出 flag、 一度 立ったら 手動 「立ち止まった」 button まで 保持 */
 let walkPeakTimes=[];         /* 直近 の 加速度 peak 時刻 (ms)、 歩行 判定 の window */
+let uiMode="normal";          /* "normal" | "blind" */
+let blindAnswered=false;      /* 目隠し mode: 現 回 の 答え 済 flag */
 const tally={};Object.keys(KIND).forEach(k=>tally[k]={t:0,y:0});
 
-/* === 歩行 検出 の しきい値 と 根拠 (= directive 「しきい値はコードの先頭に定数でまとめ、根拠をコメントに書く」) === */
+/* === 目隠し mode: localStorage 記録 === */
+const BLIND_KEY="kehai-blind-v06";
+let blindRecs=[];
+try{const r=JSON.parse(localStorage.getItem(BLIND_KEY)||"[]");if(Array.isArray(r))blindRecs=r;}catch(e){}
+function blindSave(){try{localStorage.setItem(BLIND_KEY,JSON.stringify(blindRecs));}catch(e){$("toolNote").textContent="このブラウザでは記録を残せませんでした。画面を閉じると消えます。CSV でコピーしてください。";}}
+
+/* === 歩行 検出 の しきい値 と 根拠 (v0.5 継承) === */
 /* WALK_PEAK_G: 加速度 peak の 閾値 (m/s^2、 重力 加速度 9.8 を 引いた magnitude)。
-   根拠: 一般 的 な 歩行 の 腰 加速度 peak = 2-4 m/s^2 (= pedometer 設計 の 典型 値、
-   例: Zhao et al. 2010 "Gait Rhythm Dynamics for Normal Walking" 等)、
-   2.0 m/s^2 に 設定 し ゆっくり 歩行 (= 60 歩/分 相当) も catch する。 */
+   根拠: 一般 的 な 歩行 の 腰 加速度 peak = 2-4 m/s^2 (pedometer 設計 の 典型 値)、
+   2.0 m/s^2 で ゆっくり 歩行 (= 60 歩/分 相当) も catch する。 */
 const WALK_PEAK_G=2.0;
-/* WALK_MIN_HZ: 歩行 周期 の 下 限 (Hz = 歩/秒)。
-   根拠: 遅い 歩行 で 60 歩/分 = 1.0 Hz 相当 (= 老人 の 散歩 速度 下 限)。 */
+/* WALK_MIN_HZ: 歩行 周期 の 下 限 (Hz = 歩/秒)。 60 歩/分 = 1.0 Hz。 */
 const WALK_MIN_HZ=1.0;
-/* WALK_MAX_HZ: 歩行 周期 の 上 限 (Hz = 歩/秒)。
-   根拠: 速歩 180 歩/分 = 3.0 Hz 相当、 走る (= 3-4 Hz) も 止める 範囲 に 含む。 */
+/* WALK_MAX_HZ: 歩行 周期 の 上 限 (Hz = 歩/秒)。 180 歩/分 = 3.0 Hz、 走る も 含む。 */
 const WALK_MAX_HZ=3.0;
-/* WALK_CONFIRM_SEC: 歩行 と 判定 する 連続 秒 数。
-   根拠: 一瞬 の 揺れ (= 身体 の twist 等) を 誤判定 し ない ため、
-   3 秒 連続 で pattern 検出 で 歩行 確定。 */
+/* WALK_CONFIRM_SEC: 歩行 と 判定 する 連続 秒 数。 3 秒 連続 で 確定。 */
 const WALK_CONFIRM_SEC=3.0;
 
 function setMode(isSensor){
@@ -236,6 +333,7 @@ function setWalkMode(isWalking){
 function compute(){cur=FORMULAS[fi].f();const b=being(cur.seed+"|"+FORMULAS[fi].id);cur.being=b;
   $("steps").textContent="式："+FORMULAS[fi].nm+"　種類："+KIND[FORMULAS[fi].k]+"\n"+cur.st+"\n\n→ 方角 "+cur.b.toFixed(0)+"°（"+dirName(cur.b)+"）、"+HEIGHT[cur.h]+"\n→ 現れるもの：部品の組み合わせ（番号 "+(fnv(cur.seed)%100000)+"）";
   shown=false;hideBeing();draw();}
+
 function diff(){return Math.abs(((face-cur.b)%360+540)%360-180);}
 function draw(){
   const d=diff(),s=[];
@@ -244,7 +342,7 @@ function draw(){
   for(let a=0;a<360;a+=30){const x=Math.sin(rad(a))*190,y=-Math.cos(rad(a))*190;s.push(`<line x1="${x*.9}" y1="${y*.9}" x2="${x}" y2="${y}" stroke="#c9a45a" stroke-opacity=".6"/>`);
     s.push(`<text x="${Math.sin(rad(a))*168}" y="${-Math.cos(rad(a))*168+5}" font-size="14" text-anchor="middle" fill="#9a98a8">${BR[a/30]}</text>`);}
   ["北","東","南","西"].forEach((t,i)=>s.push(`<text x="${Math.sin(rad(i*90))*140}" y="${-Math.cos(rad(i*90))*140+6}" font-size="18" text-anchor="middle" fill="#efe4c8">${t}</text>`));
-  const near=Math.max(0,1-d/60);
+  const near=walking?0:Math.max(0,1-d/60);
   if(near>0){const x=Math.sin(rad(cur.b))*110,y=-Math.cos(rad(cur.b))*110;s.push(`<circle cx="${x}" cy="${y}" r="${10+near*14}" fill="#9fe3c8" fill-opacity="${near*.5}"/>`);}
   const a1=rad(face-12),a2=rad(face+12);
   s.push(`<path d="M0 0 L${Math.sin(a1)*185} ${-Math.cos(a1)*185} A185 185 0 0 1 ${Math.sin(a2)*185} ${-Math.cos(a2)*185}Z" fill="#d24a32" fill-opacity=".18"/>`);
@@ -256,13 +354,37 @@ function draw(){
   const iv=interval();$("intTxt").textContent=walking?"停止":iv+" ms";
   setWalkMode(walking);
   if(!walking&&d<=8&&!shown)showBeing();
-  if(d>20&&shown)hideBeing();
+  if(d>20&&shown&&uiMode==="normal")hideBeing();
+  /* 目隠し mode では 一度 現れた 存在 を 視野外 で 消さない (= 答える 前 に 消える と 不自然) */
 }
 function interval(){return Math.round(80+diff()/180*900);}
-function showBeing(){shown=true;const b=cur.being;$("being").innerHTML=b.svg;$("being").style.opacity=1;
-  $("bName").textContent=b.name+"（"+b.k+"）";$("bSay").textContent=b.say;$("bKind").textContent=dirName(cur.b)+"・"+HEIGHT[cur.h]+"に現れました。式："+FORMULAS[fi].nm;
-  if(audioOn)chime();}
-function hideBeing(){$("being").style.opacity=.15;$("bName").textContent=walking?"歩いている間は現れません":"まだ何も現れていません";$("bSay").textContent=walking?"立ち止まると、また聞こえます。":"向きを合わせてください。";$("bKind").textContent="";}
+
+function showBeing(){
+  shown=true;
+  const b=cur.being;
+  $("being").innerHTML=b.svg;
+  $("being").style.opacity=1;
+  $("bName").textContent=b.name+"（"+b.k+"）";
+  $("bSay").textContent=b.say;
+  if(uiMode==="blind"){
+    /* 目隠し: 式名 と 方角 詳細 は 答えるまで 出さない。 答え buttons を 有効化。 */
+    $("bKind").textContent="";
+    if(!blindAnswered){
+      $("feltYes").disabled=$("feltNo").disabled=false;
+      $("blindAnsNote").textContent="気配を感じましたか？ 正直に答えてください。";
+    }
+  }else{
+    /* ふつう: 式名 を 含む 詳細 を 出す (v0.5 継承) */
+    $("bKind").textContent=dirName(cur.b)+"・"+HEIGHT[cur.h]+"に現れました。式："+FORMULAS[fi].nm;
+  }
+  if(audioOn)chime();
+}
+function hideBeing(){
+  $("being").style.opacity=.15;
+  $("bName").textContent=walking?"歩いている間は現れません":(uiMode==="blind"?"まだ気配は現れていません":"まだ何も現れていません");
+  $("bSay").textContent=walking?"立ち止まると、また聞こえます。":"向きを合わせてください。";
+  $("bKind").textContent="";
+}
 
 /* 音 */
 function ac(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);}if(AC.state==="suspended")AC.resume();return AC;}
@@ -286,7 +408,7 @@ box.addEventListener("pointermove",e=>{if(drag)setFaceManual(angleFrom(e));});
 box.addEventListener("pointerup",()=>drag=false);
 box.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"){setFaceManual(face-3);e.preventDefault();}if(e.key==="ArrowRight"){setFaceManual(face+3);e.preventDefault();}});
 
-/* === 作業 1: 方位 センサー === */
+/* === 作業 1: 方位 センサー (v0.5 継承) === */
 function enableOrientationListeners(){
   const handleAbs=(e)=>{
     const hd=e.webkitCompassHeading!=null?e.webkitCompassHeading:(e.absolute&&e.alpha!=null?360-e.alpha:null);
@@ -297,7 +419,7 @@ function enableOrientationListeners(){
     setMode(true);
   };
   const handleRel=(e)=>{
-    if(gotAbsolute)return;  /* absolute 優先、 一度 fire したら relative を 無視 */
+    if(gotAbsolute)return;
     const hd=e.alpha!=null?((360-e.alpha)%360+360)%360:null;
     if(hd==null)return;
     sensorActive=true;
@@ -308,7 +430,7 @@ function enableOrientationListeners(){
   window.addEventListener("deviceorientation",handleRel);
 }
 
-/* === 作業 2: 歩行 検出 === */
+/* === 作業 2: 歩行 検出 (v0.5 継承) === */
 function onMotion(e){
   const a=e.accelerationIncludingGravity||e.acceleration;
   if(!a||a.x==null)return;
@@ -319,8 +441,8 @@ function onMotion(e){
   const windowMs=WALK_CONFIRM_SEC*1000;
   walkPeakTimes=walkPeakTimes.filter(t=>now-t<windowMs);
   const peakCount=walkPeakTimes.length;
-  const expectedMin=WALK_MIN_HZ*WALK_CONFIRM_SEC;  /* 3 回 (= 1 Hz × 3 秒) */
-  const expectedMax=WALK_MAX_HZ*WALK_CONFIRM_SEC*2;  /* 18 回 (= 3 Hz × 3 秒 × 2 倍、 誤検出 幅) */
+  const expectedMin=WALK_MIN_HZ*WALK_CONFIRM_SEC;
+  const expectedMax=WALK_MAX_HZ*WALK_CONFIRM_SEC*2;
   if(peakCount>=expectedMin&&peakCount<=expectedMax&&!walkAutoDetected){
     walkAutoDetected=true;
     walking=true;
@@ -334,15 +456,12 @@ function enableMotionListener(){
   window.addEventListener("devicemotion",onMotion);
 }
 
-/* 方位 センサー + 歩行 検出 を 一括 で 有効 化 (= iOS は permission を 両方 要求) */
 $("sensorBtn").onclick=async()=>{
   try{
-    /* iOS 13+ の DeviceOrientationEvent.requestPermission */
     if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission){
       const r=await DeviceOrientationEvent.requestPermission();
       if(r!=="granted")throw new Error("orientation denied");
     }
-    /* iOS 13+ の DeviceMotionEvent.requestPermission (= 作業 2 用) */
     if(typeof DeviceMotionEvent!=="undefined"&&DeviceMotionEvent.requestPermission){
       const r=await DeviceMotionEvent.requestPermission();
       if(r!=="granted")throw new Error("motion denied");
@@ -352,14 +471,13 @@ $("sensorBtn").onclick=async()=>{
     setTimeout(()=>{
       $("sensorNote").textContent=sensorActive
         ?"方位センサーで向きを読んでいます。歩いているかどうかも検出します。手でドラッグするとセンサーが外れます。"
-        :"この端末では方位センサーを読めませんでした。レーダーをドラッグして向きを変えてください。歩行検出は加速度 2.0 m/s² 以上の揺れが 3 秒続いた時に発動します。";
+        :"この端末では方位センサーを読めませんでした。レーダーをドラッグ、つまみ、または左右の矢印キーで向きを変えてください。歩行検出は加速度 2.0 m/s² 以上の揺れが 3 秒続いた時に発動します。";
     },1500);
   }catch(e){
-    $("sensorNote").textContent="方位センサーまたは歩行検出を使えませんでした（"+(e.message||"許可されず")+"）。レーダーをドラッグして向きを変えてください。";
+    $("sensorNote").textContent="方位センサーまたは歩行検出を使えませんでした（"+(e.message||"許可されず")+"）。レーダーをドラッグ、つまみ、または左右の矢印キーで向きを変えてください。";
   }
 };
 
-/* 「歩いている (模擬)」 check box (= directive 「見本の「歩いている（模擬）」ボタンはテスト用に残す」) */
 $("walkChk").onchange=e=>{
   walking=e.target.checked;
   if(walking){
@@ -373,7 +491,6 @@ $("walkChk").onchange=e=>{
   draw();
 };
 
-/* 「立ち止まった」 button (= 自動 検出 で walking=true に なった 後、 手動 で 復帰) */
 $("walkResumeBtn").onclick=()=>{
   walking=false;
   walkAutoDetected=false;
@@ -383,18 +500,126 @@ $("walkResumeBtn").onclick=()=>{
   draw();
 };
 
-/* 式 と 記録 */
+/* === ふつう mode: 式 選択 と 記録 (v0.5 継承) === */
 $("fsel").onchange=e=>{fi=+e.target.value;compute();};
 $("redraw").onclick=()=>{randSeed=Math.random();if(FORMULAS[fi].id==="rand")compute();};
-$("lat").onchange=$("lng").onchange=()=>{if(FORMULAS[fi].k==="ten")compute();};
+$("lat").onchange=$("lng").onchange=()=>{if(uiMode==="normal"&&FORMULAS[fi].k==="ten")compute();};
+$("latBlind").onchange=$("lngBlind").onchange=()=>{/* 目隠し mode の lat/lng 変更 は 次 回 の 天文式 で 反映、 現 回 を 再計算 しない (= 式名 が 明らか に なる risk 予防) */};
+
 function rec(y){const k=FORMULAS[fi].k;tally[k].t++;if(y)tally[k].y++;renderTally();}
-$("feltYes").onclick=()=>rec(true);$("feltNo").onclick=()=>rec(false);
 function renderTally(){$("tally").innerHTML=Object.keys(KIND).map(k=>{const v=tally[k];return`<tr><td><span class="kind k-${k}">${KIND[k]}</span></td><td class="n">${v.t}</td><td class="n">${v.y}</td><td class="n">${v.t?Math.round(v.y/v.t*100)+"%":"—"}</td></tr>`;}).join("");}
+
 $("copyBtn").onclick=async()=>{const b=cur.being,txt=`【気配のレーダー】${new Date().toLocaleString("ja-JP")}\n式：${FORMULAS[fi].nm}（${KIND[FORMULAS[fi].k]}）\n方角：${Math.round(cur.b)}°（${dirName(cur.b)}）・${HEIGHT[cur.h]}\n現れたもの：${shown?b.name+"（"+b.k+"）":"まだ現れていない"}\n言葉：${shown?b.say:"—"}\nClaude、続きをお願いします。`;
   try{await navigator.clipboard.writeText(txt);$("copyNote").textContent="コピーしました。Claude との会話に貼ってください。";}catch(e){$("copyNote").textContent="コピーできませんでした。次の文を選んでコピーしてください：\n"+txt;}};
 
-window.addEventListener("load",()=>{compute();renderTally();setMode(false);setWalkMode(false);});
-compute();renderTally();setMode(false);setWalkMode(false);
+/* === 目隠し mode: 新 trial === */
+function newBlindTrial(){
+  blindAnswered=false;
+  /* 4 分の 1 ずつ で kind を 選ぶ (= mihon と 同 構造) */
+  const k=KK[Math.floor(Math.random()*4)];
+  if(k==="ran"){
+    const b=Math.random()*360,sd=Math.random();
+    cur={k,id:"rand",nm:"乱数",b,h:Math.floor(Math.random()*3),st:"ブラウザの乱数で方角＝"+b.toFixed(1)+"°",seed:"rand"+sd};
+  }else{
+    const fs=FORMULAS.filter(f=>f.k===k);
+    const f=fs[Math.floor(Math.random()*fs.length)];
+    const r=f.f();
+    cur={k,id:f.id,nm:f.nm,b:r.b,h:r.h,st:r.st,seed:r.seed||f.id};
+  }
+  cur.being=being("t"+Math.random());
+  $("tno").textContent=blindRecs.length+1;
+  $("blindAnswer").classList.remove("on");
+  /* 前 trial の 答え 開示 panel の 中身 を 明示 的 に clear (DOM に も 残さない)。
+     display:none で 画面 には 既に 見え ない が、 strict な 「画面 の どこ に も 出ない」 に 揃える。 */
+  $("aName").textContent="";
+  $("aKind").textContent="";
+  $("aYou").textContent="";
+  $("aSteps").textContent="";
+  $("feltYes").disabled=$("feltNo").disabled=true;
+  $("blindAnsNote").textContent="気配が現れると、答えられるようになります。";
+  shown=false;hideBeing();draw();
+}
+
+/* === 目隠し mode: 答え を 受け付ける === */
+function blindAnswer(y){
+  if(blindAnswered||!shown)return;
+  blindAnswered=true;
+  const n=new Date();
+  const ts=n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0")+" "+String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
+  blindRecs.push({t:ts,k:cur.k,f:cur.id,nm:cur.nm,y:y?1:0});
+  blindSave();
+  $("feltYes").disabled=$("feltNo").disabled=true;
+  $("aName").textContent=cur.nm;
+  $("aKind").textContent=KIND[cur.k];
+  $("aYou").textContent=y?"感じた":"感じなかった";
+  $("aSteps").textContent=cur.st+"\n→ 方角 "+cur.b.toFixed(0)+"°（"+dirName(cur.b)+"）・"+HEIGHT[cur.h];
+  $("blindAnswer").classList.add("on");
+  $("blindAnsNote").textContent="記録しました。次の回へ進んでください。";
+  renderBlindStats();
+  $("blindNext").focus();
+}
+$("blindNext").onclick=()=>newBlindTrial();
+
+/* === 目隠し mode: 統計 (mihon 継承) === */
+function erf(x){const s=Math.sign(x);x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-(((((1.061405429*t-1.453152027)*t)+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y;}
+function pTwo(y1,n1,y2,n2){if(!n1||!n2)return null;const p=(y1+y2)/(n1+n2),se=Math.sqrt(p*(1-p)*(1/n1+1/n2));if(!se)return 1;const z=Math.abs(y1/n1-y2/n2)/se;return 1-erf(z/Math.SQRT2);}
+function renderBlindStats(){
+  const T={};KK.forEach(k=>T[k]={n:0,y:0});blindRecs.forEach(r=>{if(T[r.k]){T[r.k].n++;T[r.k].y+=r.y;}});
+  $("kinds").innerHTML=KK.map(k=>{const v=T[k],pc=v.n?Math.round(v.y/v.n*100):0;return`<div class="krow k-${k}"><span class="kname">${KIND[k]}</span><div class="bar"><i style="width:${pc}%"></i><span>${v.n?pc+"%":"—"}</span></div><span class="num">${v.y} / ${v.n} 回</span></div>`;}).join("");
+  const r=T.ran;
+  $("verdicts").innerHTML=["den","ten","aso"].map(k=>{
+    const v=T[k];let msg;
+    if(v.n<30||r.n<30)msg=`<b>まだ判断できません</b>（${KIND[k]} ${v.n} 回・乱数 ${r.n} 回。各 30 回以上で目安を出します）`;
+    else{const p=pTwo(v.y,v.n,r.y,r.n),d=Math.round((v.y/v.n-r.y/r.n)*100);
+      msg=p<0.05?`<b>乱数との差 ${d>0?"+":""}${d} ポイント</b>：偶然とは言いにくい差（p≈${p.toFixed(3)}）。ただし参考の目安です。`:`<b>乱数と差は見られません</b>（差 ${d>0?"+":""}${d} ポイント、p≈${p.toFixed(2)}）`;}
+    return`<div class="verdict"><span class="kname k-${k}">${KIND[k]}</span> と乱数：${msg}</div>`;}).join("");
+  $("log").innerHTML=blindRecs.slice(-10).reverse().map((x,i)=>`<tr><td>${blindRecs.length-i}</td><td>${esc(x.nm)}</td><td>${esc(KIND[x.k]||x.k)}</td><td>${x.y?"感じた":"感じなかった"}</td></tr>`).join("")||`<tr><td colspan="4" class="note">まだ記録はありません。</td></tr>`;
+}
+
+/* === 目隠し mode: CSV + 2 度押し clear === */
+$("copyCsv").onclick=async()=>{
+  const csv="回,日時,式,式の名前,種類,答え\n"+blindRecs.map((x,i)=>[i+1,x.t,x.f,x.nm,KIND[x.k]||x.k,x.y?"感じた":"感じなかった"].join(",")).join("\n");
+  try{await navigator.clipboard.writeText(csv);$("toolNote").textContent="コピーしました（"+blindRecs.length+" 件）。";}
+  catch(e){const b=$("csvBox");b.value=csv;b.style.display="block";b.select();$("toolNote").textContent="自動でコピーできなかったので、下の欄を選んでコピーしてください。";}
+};
+let clearArmed=false,clearArmT=null;
+$("clearRec").onclick=()=>{
+  if(!clearArmed){clearArmed=true;$("clearRec").textContent="本当に消す（もう一度押す）";clearTimeout(clearArmT);clearArmT=setTimeout(()=>{clearArmed=false;$("clearRec").textContent="記録を消す";},4000);return;}
+  clearArmed=false;clearTimeout(clearArmT);$("clearRec").textContent="記録を消す";blindRecs=[];blindSave();renderBlindStats();newBlindTrial();$("toolNote").textContent="記録を消しました。";
+};
+
+/* === 答え buttons: mode で 分岐 === */
+$("feltYes").onclick=()=>{if(uiMode==="blind")blindAnswer(true);else rec(true);};
+$("feltNo").onclick=()=>{if(uiMode==="blind")blindAnswer(false);else rec(false);};
+
+/* === モード 切替 === */
+function setUiMode(mode){
+  uiMode=mode;
+  document.body.classList.toggle("mode-blind",mode==="blind");
+  $("modeNormal").classList.toggle("on",mode==="normal");
+  $("modeNormal").setAttribute("aria-selected",mode==="normal");
+  $("modeBlind").classList.toggle("on",mode==="blind");
+  $("modeBlind").setAttribute("aria-selected",mode==="blind");
+  if(mode==="blind"){
+    /* 目隠し mode: ふつう mode の 式詳細 文字列 が DOM に 残って いる 可能性 を 排除。
+       CSS で display:none だが、 直接 DOM 検査 でも 式名 が 見え ない よう に 明示 的 に 空 にする。 */
+    $("steps").textContent="";
+    $("bKind").textContent="";
+    newBlindTrial();
+    renderBlindStats();
+  }else{
+    compute();
+    $("feltYes").disabled=$("feltNo").disabled=false;  /* ふつう mode は 常時 押せる (v0.5 継承) */
+  }
+}
+$("modeNormal").onclick=()=>setUiMode("normal");
+$("modeBlind").onclick=()=>setUiMode("blind");
+
+/* === 初期化 === */
+window.addEventListener("load",()=>{compute();renderTally();renderBlindStats();setMode(false);setWalkMode(false);setUiMode("normal");});
+compute();renderTally();renderBlindStats();setMode(false);setWalkMode(false);
+/* default は ふつう mode (v0.5 挙動 を 保持)。 setUiMode は load event で 呼ばれる。 */
+$("feltYes").disabled=$("feltNo").disabled=false;
 }
 </script>
 </body>
