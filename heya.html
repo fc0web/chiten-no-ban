@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>部屋の版 — 気配のレーダー v0.6</title>
-<meta name="description" content="部屋の中で、今日の式が指す方角に気配を探す音のレーダー。v0.6 で「目隠しの答え合わせ」モードを追加（式の種類は毎回 4 分の 1 ずつ、答えるまで非表示）。本物の方位センサーと歩行検出に対応。答えの記録はこの端末の中にだけ残り、送信しません。地点の盤 fc0web/chiten-no-ban v0.6。">
+<title>部屋の版 — 気配のレーダー v0.6.1</title>
+<meta name="description" content="部屋の中で、今日の式が指す方角に気配を探す音のレーダー。v0.6.1 で「目隠しの答え合わせ」モードを追加（式の種類は毎回 4 分の 1 ずつ、答えるまで非表示）。本物の方位センサーと歩行検出に対応。目隠しモードの記録は、このブラウザの中にだけ残ります。送信はしません。ブラウザによっては残らないこともあります。地点の盤 fc0web/chiten-no-ban v0.6.1。">
 <style>
 :root{color-scheme:dark;--bg:#0d1020;--bg2:#151a30;--line:#2c3354;--paper:#efe4c8;--ink:#e8e3d4;--muted:#9a98a8;--shu:#d24a32;--gold:#c9a45a;--glow:#9fe3c8}
 *{box-sizing:border-box;min-width:0}
@@ -87,7 +87,7 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--muted);font-size:14px
 <body>
 <header>
   <h1>部屋の版 — 気配のレーダー</h1>
-  <p class="lead">今日の式が、部屋のどの方角に「気配」を置いたかを、音で探します。向きを合わせるほど音が速くなり、ぴったり合うと何かが現れます。v0.6 で「目隠しの答え合わせ」モードを追加（式の種類は毎回 4 分の 1 ずつの確率で選ばれ、答えるまで表示しません）。本物の方位センサーと、歩いているかどうかの検出に対応。江戸の妖怪画は確かめたものから順に追加します。<b>答えの記録はこの端末の中にだけ残り、送信しません。</b></p>
+  <p class="lead">今日の式が、部屋のどの方角に「気配」を置いたかを、音で探します。向きを合わせるほど音が速くなり、ぴったり合うと何かが現れます。v0.6.1 で「目隠しの答え合わせ」モードを追加（式の種類は毎回 4 分の 1 ずつの確率で選ばれ、答えるまで表示しません）。本物の方位センサーと、歩いているかどうかの検出に対応。江戸の妖怪画は確かめたものから順に追加します。<b>目隠しモードの記録は、このブラウザの中にだけ残ります。送信はしません。ブラウザによっては残らないこともあります。</b></p>
 </header>
 
 <main class="wrap">
@@ -166,7 +166,7 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--muted);font-size:14px
       <pre class="steps" id="steps"></pre>
 
       <h2 style="margin-top:18px">答え合わせの記録</h2>
-      <p class="note">「気配を感じた」を押した回数を、式の種類ごとに数えます。ふつうモードの記録は、画面を閉じると消えます（目隠しモードの記録はこの端末に残ります）。</p>
+      <p class="note">「気配を感じた」を押した回数を、式の種類ごとに数えます。ふつうモードの記録は、画面を閉じると消えます。</p>
       <table><thead><tr><th>式の種類</th><th>試した</th><th>感じた</th><th>割合</th></tr></thead><tbody id="tally"></tbody></table>
     </div>
 
@@ -192,7 +192,7 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--muted);font-size:14px
         <button id="copyCsv">記録を CSV でコピー</button>
         <button id="clearRec">記録を消す</button>
       </div>
-      <p class="note" id="toolNote">記録はこのブラウザの中にだけ残ります。送信はしません。ブラウザによっては残らないこともあります。</p>
+      <p class="note" id="toolNote">目隠しモードの記録は、このブラウザの中にだけ残ります。送信はしません。ブラウザによっては残らないこともあります。</p>
       <textarea id="csvBox" readonly aria-label="CSV"></textarea>
 
       <div class="rules">
@@ -209,14 +209,14 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--muted);font-size:14px
 
     <div class="caution">
       <h3>盤の決まりごと</h3>
-      <p>位置情報は取得しません・送信しません・保存しません。方位と加速度も端末の中で処理するだけで、送信も保存もしません。マイク・カメラは使いません。</p>
+      <p>端末の位置情報機能は使いません。月と太陽の方角の計算に使う緯度・経度は、手で入力した値だけで、端末の中で計算に使うだけでどこにも送りません。方位と加速度も端末の中で処理するだけで、送信も保存もしません。マイク・カメラは使いません。</p>
       <p>気配の方角は、作者が決めた式や乱数で出したものです。幽霊・妖怪・異次元の存在を示すものではありません。屋内で、立ち止まってお使いください。歩いている間は音が止まります。道路や人の多い場所、暗い屋外では使わないでください。</p>
     </div>
   </section>
 </main>
 
 <footer>
-  <p>部屋の版（気配のレーダー）v0.6 ／ 計算と音と妖怪画の表示はすべてこのページの中で行っています。アクセス解析なし・ログインなし・有料 API なし。</p>
+  <p>部屋の版（気配のレーダー）v0.6.1 ／ 計算と音と妖怪画の表示はすべてこのページの中で行っています。アクセス解析なし・ログインなし・有料 API なし。</p>
   <p>外部から読み込むもの：<a href="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js" target="_blank" rel="noopener noreferrer">SunCalc</a>（月・太陽の方角計算、MIT License）のみ。</p>
   <p>江戸の妖怪画は確かめたものから順に追加します。現在の追加分は <a href="data/yokai-credits.json" target="_blank" rel="noopener noreferrer">data/yokai-credits.json</a> を参照（v0.5 arc 時点では 0 件、v0.6 でも無触）。</p>
   <p>コード・ライセンス：<a href="https://github.com/fc0web/chiten-no-ban" target="_blank" rel="noopener noreferrer">GitHub fc0web/chiten-no-ban</a>（MIT）／ トップへ：<a href="/">地点の盤</a></p>
@@ -303,7 +303,7 @@ const tally={};Object.keys(KIND).forEach(k=>tally[k]={t:0,y:0});
 const BLIND_KEY="kehai-blind-v06";
 let blindRecs=[];
 try{const r=JSON.parse(localStorage.getItem(BLIND_KEY)||"[]");if(Array.isArray(r))blindRecs=r;}catch(e){}
-function blindSave(){try{localStorage.setItem(BLIND_KEY,JSON.stringify(blindRecs));}catch(e){$("toolNote").textContent="このブラウザでは記録を残せませんでした。画面を閉じると消えます。CSV でコピーしてください。";}}
+function blindSave(){try{localStorage.setItem(BLIND_KEY,JSON.stringify(blindRecs));}catch(e){$("toolNote").textContent="このブラウザでは記録を残せませんでした。CSV でコピーしてください。";}}
 
 /* === 歩行 検出 の しきい値 と 根拠 (v0.5 継承) === */
 /* WALK_PEAK_G: 加速度 peak の 閾値 (m/s^2、 重力 加速度 9.8 を 引いた magnitude)。
