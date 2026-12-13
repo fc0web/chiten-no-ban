@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>部屋の版 — 気配のレーダー v0.6.1</title>
-<meta name="description" content="部屋の中で、今日の式が指す方角に気配を探す音のレーダー。v0.6.1 で「目隠しの答え合わせ」モードを追加（式の種類は毎回 4 分の 1 ずつ、答えるまで非表示）。本物の方位センサーと歩行検出に対応。目隠しモードの記録は、このブラウザの中にだけ残ります。送信はしません。ブラウザによっては残らないこともあります。地点の盤 fc0web/chiten-no-ban v0.6.1。">
+<title>部屋の版 — 気配のレーダー v0.7</title>
+<meta name="description" content="部屋の中で、今日の式が指す方角に気配を探す音と空のレーダー。v0.7 で「カメラを使う」ボタンを追加（背面カメラ、撮影・送信・保存なし、ボタンを押したときだけ映像を映す）。方位に加えて仰角を読み、気配を「方位＋仰角」の空の一点として扱う。本物の方位センサーと歩行検出に対応。目隠しモードの記録は、このブラウザの中にだけ残ります。送信はしません。ブラウザによっては残らないこともあります。地点の盤 fc0web/chiten-no-ban v0.7。">
 <style>
 :root{color-scheme:dark;--bg:#0d1020;--bg2:#151a30;--line:#2c3354;--paper:#efe4c8;--ink:#e8e3d4;--muted:#9a98a8;--shu:#d24a32;--gold:#c9a45a;--glow:#9fe3c8}
 *{box-sizing:border-box;min-width:0}
@@ -82,12 +82,29 @@ body:not(.mode-blind) .blind-only{display:none !important}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 #csvBox{width:100%;min-height:90px;font:12px ui-monospace,Menlo,monospace;display:none;margin-top:8px}
 details{margin-top:10px}summary{cursor:pointer;color:var(--muted);font-size:14px;min-height:32px;padding:4px 0}
+
+/* === v0.7 追加: カメラ 連動 と AR overlay === */
+.radarbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:12px;background:#000;display:none;z-index:0}
+.radarbox.cam-on video{display:block}
+.radarbox > svg{position:absolute;z-index:1}
+.radarbox.cam-on #radar{opacity:.55}
+.cam-crosshair{position:absolute;left:50%;top:50%;width:48px;height:48px;transform:translate(-50%,-50%);pointer-events:none;display:none;z-index:2}
+.radarbox.cam-on .cam-crosshair{display:block}
+.cam-crosshair::before,.cam-crosshair::after{content:"";position:absolute;background:#efe4c8;opacity:.75}
+.cam-crosshair::before{left:50%;top:0;width:2px;height:48px;transform:translateX(-50%)}
+.cam-crosshair::after{left:0;top:50%;height:2px;width:48px;transform:translateY(-50%)}
+.cam-sky{position:absolute;pointer-events:none;display:none;will-change:transform;left:0;top:0;width:120px;height:120px;z-index:2;filter:drop-shadow(0 0 6px rgba(0,0,0,.6))}
+.radarbox.cam-on .cam-sky{display:block}
+.cam-sky svg{position:static!important;width:120px;height:120px}
+.blind-cam-pause{display:none;padding:10px 12px;border:1px solid var(--gold);background:#2a1f0e;color:#efe4c8;border-radius:10px;margin:8px 0;font-size:14px;line-height:1.55}
+body.cam-on.mode-blind .blind-cam-pause{display:block}
+.blind-cam-pause b{color:var(--gold)}
 </style>
 </head>
 <body>
 <header>
   <h1>部屋の版 — 気配のレーダー</h1>
-  <p class="lead">今日の式が、部屋のどの方角に「気配」を置いたかを、音で探します。向きを合わせるほど音が速くなり、ぴったり合うと何かが現れます。v0.6.1 で「目隠しの答え合わせ」モードを追加（式の種類は毎回 4 分の 1 ずつの確率で選ばれ、答えるまで表示しません）。本物の方位センサーと、歩いているかどうかの検出に対応。江戸の妖怪画は確かめたものから順に追加します。<b>目隠しモードの記録は、このブラウザの中にだけ残ります。送信はしません。ブラウザによっては残らないこともあります。</b></p>
+  <p class="lead">今日の式が、部屋のどの方角に「気配」を置いたかを、音と空で探します。向きを合わせるほど音が速くなり、ぴったり合うと何かが現れます。v0.7 で「カメラを使う」ボタンを追加（背面カメラ、ボタンを押したときだけ画面に映すために使い、送信・保存・撮影はしません）。方位に加えて仰角（スマホを上下に傾けた角度）を読み、気配を「方位＋仰角」の空の一点として扱います。本物の方位センサーと、歩いているかどうかの検出に対応。江戸の妖怪画は確かめたものから順に追加します。<b>目隠しモードの記録は、このブラウザの中にだけ残ります。送信はしません。ブラウザによっては残らないこともあります。</b></p>
 </header>
 
 <main class="wrap">
@@ -104,7 +121,10 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--muted);font-size:14px
     <div class="trialno blind-only"><span>目隠しの試行　<b id="tno">1</b> 回目</span></div>
 
     <div class="radarbox" id="radarbox" tabindex="0" aria-label="レーダー。左右の矢印キーで向きを変えます">
+      <video id="camVideo" playsinline muted autoplay aria-hidden="true"></video>
       <svg id="radar" viewBox="-200 -200 400 400" role="img" aria-label="方位のレーダー"></svg>
+      <div class="cam-crosshair" aria-hidden="true"></div>
+      <svg class="cam-sky" id="camSky" viewBox="-70 -70 140 140" aria-hidden="true"></svg>
     </div>
     <div class="readout">
       <span>向いている方角 <b id="faceTxt">0°</b></span>
@@ -114,6 +134,8 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--muted);font-size:14px
     <div class="readout">
       <span>方位 <span class="mode" id="faceMode">手動</span></span>
       <span>歩行 <span class="mode" id="walkMode">静止</span></span>
+      <span>仰角 <b id="elevTxt">—</b></span>
+      <span>カメラ <span class="mode" id="camMode">OFF</span></span>
     </div>
     <div class="row">
       <label for="face">向き</label><input id="face" type="range" min="0" max="359" step="1" value="0">
@@ -121,9 +143,12 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--muted);font-size:14px
     <div class="row">
       <button id="soundBtn">音を鳴らす</button>
       <button id="sensorBtn">方位センサー・歩行検出を使う</button>
+      <button id="camBtn">カメラを使う</button>
+      <button id="camStopBtn" style="display:none">カメラを切る</button>
       <label><input id="walkChk" type="checkbox"> 歩いている（模擬）</label>
     </div>
-    <p class="note" id="sensorNote">ボタンを押すと、方位センサー（iOS では許可を求めます）と歩行の加速度検出が有効になります。使えない端末では、レーダーをドラッグ、つまみ、または左右の矢印キーで向きを変えてください。</p>
+    <p class="note" id="sensorNote">ボタンを押すと、方位センサー（iOS では許可を求めます）と歩行の加速度検出が有効になります。「カメラを使う」ボタンを押すと背面カメラが起動し、映像の上にレーダーと存在を重ねて表示します（iOS ではカメラの許可を別に求めます）。使えない端末や拒否されたときは、レーダーをドラッグ、つまみ、または左右の矢印キーで向きを変えてください。</p>
+    <div class="blind-cam-pause blind-only" id="blindCamPause" role="status" aria-live="polite"><b>カメラ 表示中 は 目隠しモード の 記録 を 止めて います。</b> カメラ の 有無 で 実験 の 条件 が 変わる ため、 「感じた/感じなかった」 は 記録 されません。 カメラ を 切る と 記録 を 再開 します。</div>
     <div class="walkmsg" id="walkMsg" role="status" aria-live="polite">
       <b>歩いていると判定しました。</b> 立ち止まってから、下の「立ち止まった」ボタンを押してください。歩きながら使うと、転倒や事故の原因になります。
       <div class="row" style="margin-top:8px"><button id="walkResumeBtn">立ち止まった</button></div>
@@ -209,14 +234,15 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--muted);font-size:14px
 
     <div class="caution">
       <h3>盤の決まりごと</h3>
-      <p>端末の位置情報機能は使いません。月と太陽の方角の計算に使う緯度・経度は、手で入力した値だけで、端末の中で計算に使うだけでどこにも送りません。方位と加速度も端末の中で処理するだけで、送信も保存もしません。マイク・カメラは使いません。</p>
+      <p>端末の位置情報機能は使いません。月と太陽の方角の計算に使う緯度・経度は、手で入力した値だけで、端末の中で計算に使うだけでどこにも送りません。方位と加速度も端末の中で処理するだけで、送信も保存もしません。マイクは使いません。カメラは、ボタンを押したときだけ画面に映すために使い、送信・保存・撮影はしません。</p>
       <p>気配の方角は、作者が決めた式や乱数で出したものです。幽霊・妖怪・異次元の存在を示すものではありません。屋内で、立ち止まってお使いください。歩いている間は音が止まります。道路や人の多い場所、暗い屋外では使わないでください。</p>
+      <p><b>カメラを使うときの追加の注意</b>：人に向けないでください・人を映さないでください。立ち止まって使ってください。画面を見ながら歩くと、転倒や事故の原因になります。電池と発熱を抑えるため、一定時間（約 90 秒）操作がないとカメラは自動で止まります。「カメラを切る」ボタンでいつでも止められます。</p>
     </div>
   </section>
 </main>
 
 <footer>
-  <p>部屋の版（気配のレーダー）v0.6.1 ／ 計算と音と妖怪画の表示はすべてこのページの中で行っています。アクセス解析なし・ログインなし・有料 API なし。</p>
+  <p>部屋の版（気配のレーダー）v0.7 ／ 計算と音と妖怪画の表示とカメラの映像はすべてこのページの中で行っています。カメラの映像は送信も保存も撮影もしません。アクセス解析なし・ログインなし・有料 API なし。</p>
   <p>外部から読み込むもの：<a href="https://cdn.jsdelivr.net/npm/suncalc@1.9.0/suncalc.js" target="_blank" rel="noopener noreferrer">SunCalc</a>（月・太陽の方角計算、MIT License）のみ。</p>
   <p>江戸の妖怪画は確かめたものから順に追加します。現在の追加分は <a href="data/yokai-credits.json" target="_blank" rel="noopener noreferrer">data/yokai-credits.json</a> を参照（v0.5 arc 時点では 0 件、v0.6 でも無触）。</p>
   <p>コード・ライセンス：<a href="https://github.com/fc0web/chiten-no-ban" target="_blank" rel="noopener noreferrer">GitHub fc0web/chiten-no-ban</a>（MIT）／ トップへ：<a href="/">地点の盤</a></p>
@@ -226,6 +252,64 @@ details{margin-top:10px}summary{cursor:pointer;color:var(--muted);font-size:14px
 <script>
 {
 "use strict";
+/* ═══════════════════════════════════════════════════════════════════════════
+   === 仰角 (elevation) の 計算 式 と 端末 の 向き (縦/横) の 扱い ===
+   === v0.7 追加、 コード 先頭 コメント、 本人 directive 第 3 条 準拠 ===
+   ───────────────────────────────────────────────────────────────────────────
+
+   背面 カメラ が 向いて いる 方角 の 水平線 から の 仰角 を 度数 で 返す。
+   範囲 [-90, +90]、 0 = 水平、 +90 = 真上 (= 空 の 天頂)、 -90 = 真下 (= 床)。
+
+   DeviceOrientationEvent の 定義 (W3C spec、 端末 固有 の 3 軸):
+     alpha : 端末 の Z 軸 (= 画面 に 垂直) 回り、 compass heading と 関連。 本 関数 で は 不使用。
+     beta  : 端末 の X 軸 (= 画面 の 横 軸、 東西) 回り の 傾き、 [-180, 180]。
+             端末 を 画面 上向き で 机 に 置く と beta = 0。
+             端末 を 正立 (= 画面 を 手前 に 向けて 立てる、 top edge 上) と beta = 90。
+             端末 を 画面 下 に 伏せる (= 画面 下向き で 机 に 置く) と beta = ±180。
+     gamma : 端末 の Y 軸 (= 画面 の 縦 軸、 南北) 回り の 傾き、 [-90, 90]。
+             端末 を 正立 中立 で gamma = 0。
+             端末 を 右 に 90° 回す (= landscape 右 下) と gamma = -90 (W3C 定義)。
+
+   screen.orientation.angle (fallback: window.orientation):
+     0   = portrait 正位置 (= 画面 上 が 空、 下 が 地面 側)
+     90  = landscape 右下 (= 画面 を 時計 回り 90° 回転、 左 edge が 上)
+     -90 (= 270) = landscape 左下 (= 画面 を 反時計 回り 90° 回転、 右 edge が 上)
+     180 = portrait 逆位置 (= 画面 上下 逆)
+
+   仰角 式 (= 画面 向き 別):
+     angle = 0   (portrait 正位置):      elev = beta - 90
+       - beta = 0  (画面 上向き で 机 に 置く): elev = -90 (背面 カメラ 真下)
+       - beta = 90 (端末 を 正立): elev = 0 (背面 カメラ 水平 前方)
+       - beta = 180 (画面 下向き で 伏せる): elev = +90 (背面 カメラ 真上)
+
+     angle = 180 (portrait 逆位置):      elev = -(beta - 90)
+       端末 を 上下 逆 に 持つ と、 端末 内部 の X 軸 向き が 反転 する ため 符号 反転。
+
+     angle = 90  (landscape 右下):       elev = -gamma
+       横向き (= 右 edge 下) の 時、 端末 内部 の X 軸 が 水平 に なり、
+       Y 軸 (= gamma 軸) が 鉛直 方向 の 傾き を 担当 する。 符号 は spec 試行 で 決定。
+
+     angle = -90 or 270 (landscape 左下): elev = +gamma
+       同上、 反対 側 向き。
+
+   本 式 は W3C DeviceOrientation Event spec の 定義 域 で の 近似。
+   magnetometer 補正 や 加速度 計 fusion は 行わ ない (= 単純 な tilt 読み取り のみ)。
+   実 端末 で の 符号・精度 verify は PC で は 不能、 本人 side で 実機 確認 する。
+   `enableOrientationListeners()` 内 の handleAbs / handleRel が event 毎 に `getElevation(e)` を 呼び、
+   `elev` 変数 と DOM `#elevTxt` を 更新 する。
+   ═══════════════════════════════════════════════════════════════════════════ */
+function getElevation(e){
+  const sa=(screen.orientation&&screen.orientation.angle!=null)?screen.orientation.angle:(typeof window.orientation==="number"?window.orientation:0);
+  const b=e.beta==null?0:e.beta, g=e.gamma==null?0:e.gamma;
+  let v;
+  if(sa===0)       v=b-90;
+  else if(sa===180)v=-(b-90);
+  else if(sa===90) v=-g;
+  else if(sa===-90||sa===270) v=g;
+  else             v=b-90;
+  if(v>90)v=90; if(v<-90)v=-90;
+  return v;
+}
 const $=id=>document.getElementById(id);
 const rad=d=>d*Math.PI/180;
 const fnv=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}return h>>>0;};
@@ -297,6 +381,15 @@ let walkAutoDetected=false;  /* devicemotion 由来 の 自動 歩行 検出 fla
 let walkPeakTimes=[];         /* 直近 の 加速度 peak 時刻 (ms)、 歩行 判定 の window */
 let uiMode="normal";          /* "normal" | "blind" */
 let blindAnswered=false;      /* 目隠し mode: 現 回 の 答え 済 flag */
+/* === v0.7 追加: 仰角 + カメラ 状態 === */
+let elev=0;                   /* 背面 カメラ の 仰角 (= 水平 から の 度、 [-90, +90])、 getElevation() が 更新 */
+let targetElev=0;             /* 現 気配 の 目標 仰角 (= 床 -25° / 目 0° / 天井 +25°、 cur.h から 導出) */
+let camActive=false;          /* カメラ 使用 中 flag */
+let camStream=null;           /* MediaStream (= getUserMedia 結果、 stop 時 に track.stop()) */
+let camIdleT=null;            /* idle auto-stop timer (= CAM_IDLE_MS 無操作 で 自動 停止) */
+const CAM_IDLE_MS=90000;      /* 90 秒 無操作 で カメラ 自動 停止 (= 電池・発熱 対策) */
+/* 目標 仰角 の map: cur.h ∈ {0: 床, 1: 目, 2: 天井} → 仰角 (度) */
+const TARGET_ELEV=[-25,0,25];
 const tally={};Object.keys(KIND).forEach(k=>tally[k]={t:0,y:0});
 
 /* === 目隠し mode: localStorage 記録 === */
@@ -331,6 +424,7 @@ function setWalkMode(isWalking){
 }
 
 function compute(){cur=FORMULAS[fi].f();const b=being(cur.seed+"|"+FORMULAS[fi].id);cur.being=b;
+  targetElev=TARGET_ELEV[cur.h]||0;  /* v0.7: 気配 の 目標 仰角 を 更新 */
   $("steps").textContent="式："+FORMULAS[fi].nm+"　種類："+KIND[FORMULAS[fi].k]+"\n"+cur.st+"\n\n→ 方角 "+cur.b.toFixed(0)+"°（"+dirName(cur.b)+"）、"+HEIGHT[cur.h]+"\n→ 現れるもの：部品の組み合わせ（番号 "+(fnv(cur.seed)%100000)+"）";
   shown=false;hideBeing();draw();}
 
@@ -342,7 +436,11 @@ function draw(){
   for(let a=0;a<360;a+=30){const x=Math.sin(rad(a))*190,y=-Math.cos(rad(a))*190;s.push(`<line x1="${x*.9}" y1="${y*.9}" x2="${x}" y2="${y}" stroke="#c9a45a" stroke-opacity=".6"/>`);
     s.push(`<text x="${Math.sin(rad(a))*168}" y="${-Math.cos(rad(a))*168+5}" font-size="14" text-anchor="middle" fill="#9a98a8">${BR[a/30]}</text>`);}
   ["北","東","南","西"].forEach((t,i)=>s.push(`<text x="${Math.sin(rad(i*90))*140}" y="${-Math.cos(rad(i*90))*140+6}" font-size="18" text-anchor="middle" fill="#efe4c8">${t}</text>`));
-  const near=walking?0:Math.max(0,1-d/60);
+  /* v0.7: カメラ 時 は 仰角 も 近さ に 含める (= 方位 ± 仰角 の 空 の 一点) */
+  const eDiff=camActive?Math.abs(targetElev-elev):0;
+  const near=walking?0:(camActive
+    ?Math.max(0,1-Math.max(d/40,eDiff/30))
+    :Math.max(0,1-d/60));
   if(near>0){const x=Math.sin(rad(cur.b))*110,y=-Math.cos(rad(cur.b))*110;s.push(`<circle cx="${x}" cy="${y}" r="${10+near*14}" fill="#9fe3c8" fill-opacity="${near*.5}"/>`);}
   const a1=rad(face-12),a2=rad(face+12);
   s.push(`<path d="M0 0 L${Math.sin(a1)*185} ${-Math.cos(a1)*185} A185 185 0 0 1 ${Math.sin(a2)*185} ${-Math.cos(a2)*185}Z" fill="#d24a32" fill-opacity=".18"/>`);
@@ -350,12 +448,38 @@ function draw(){
   s.push(`<circle r="7" fill="#efe4c8"/>`);
   $("radar").innerHTML=s.join("");
   $("faceTxt").textContent=Math.round(face)+"°（"+dirName(face)+"）";
-  $("diffTxt").textContent=walking?"—":Math.round(d)+"°";
+  $("diffTxt").textContent=walking?"—":(camActive?Math.round(d)+"°／仰角差 "+Math.round(eDiff)+"°":Math.round(d)+"°");
   const iv=interval();$("intTxt").textContent=walking?"停止":iv+" ms";
   setWalkMode(walking);
-  if(!walking&&d<=8&&!shown)showBeing();
+  /* 気配 appear 条件: 従来 は 方位 差 ≤8°、 カメラ 時 は 方位 差 ≤8° かつ 仰角 差 ≤10° */
+  const matchAppear=!walking&&d<=8&&(!camActive||eDiff<=10);
+  if(matchAppear&&!shown)showBeing();
   if(d>20&&shown&&uiMode==="normal")hideBeing();
   /* 目隠し mode では 一度 現れた 存在 を 視野外 で 消さない (= 答える 前 に 消える と 不自然) */
+  if(camActive)drawCamSky();
+}
+
+/* === v0.7: AR overlay (= camera 映像 上 の 空 の 一点 描画) === */
+function drawCamSky(){
+  if(!cur)return;
+  const sky=$("camSky");
+  if(!sky)return;
+  /* 方位 差 (signed) と 仰角 差 (signed) を 計算、 カメラ 中心 (= 画面 中央) から の offset を 導出 */
+  const dB=((cur.b-face)%360+540)%360-180;  /* [-180, 180] */
+  const dE=targetElev-elev;                   /* 気配 が 上 (= dE>0) なら 画面 上 へ、 下 (= dE<0) なら 画面 下 へ */
+  /* 近似 FOV: 背面 カメラ の 一般 的 な 水平 60° / 垂直 45° (= 試算、 端末 差 吸収 は 本人 side defer) */
+  const FOV_H=60, FOV_V=45;
+  const box=$("radarbox");
+  const bw=box.clientWidth||400, bh=box.clientHeight||400;
+  const pxH=bw/FOV_H, pxV=bh/FOV_V;
+  const halfIcon=60;  /* icon 本体 の 半径 相当、 center 合わせ の ため 引く */
+  const x=bw/2 + dB*pxH - halfIcon;
+  const y=bh/2 - dE*pxV - halfIcon;
+  sky.style.transform=`translate(${x}px, ${y}px)`;
+  /* 視野 内 (= |dB|<FOV_H かつ |dE|<FOV_V) で 不透明、 外 は 薄く して 「方向 示唆 の 残 影」 と する */
+  const inView=Math.abs(dB)<FOV_H&&Math.abs(dE)<FOV_V;
+  sky.style.opacity=inView?(shown?1:0.55):0.18;
+  if(cur.being&&!sky.innerHTML.includes("<circle"))sky.innerHTML=cur.being.svg;
 }
 function interval(){return Math.round(80+diff()/180*900);}
 
@@ -367,11 +491,17 @@ function showBeing(){
   $("bName").textContent=b.name+"（"+b.k+"）";
   $("bSay").textContent=b.say;
   if(uiMode==="blind"){
-    /* 目隠し: 式名 と 方角 詳細 は 答えるまで 出さない。 答え buttons を 有効化。 */
+    /* 目隠し: 式名 と 方角 詳細 は 答えるまで 出さない。 答え buttons を 有効化 (= カメラ OFF 時 のみ)。 */
     $("bKind").textContent="";
     if(!blindAnswered){
-      $("feltYes").disabled=$("feltNo").disabled=false;
-      $("blindAnsNote").textContent="気配を感じましたか？ 正直に答えてください。";
+      if(camActive){
+        /* v0.7: カメラ ON の 間 は 記録 停止、 button は disabled の まま marker 表示 */
+        $("feltYes").disabled=$("feltNo").disabled=true;
+        $("blindAnsNote").textContent="カメラ 表示中 は 記録 を 止めて います。 カメラ を 切る と 答え られます。";
+      }else{
+        $("feltYes").disabled=$("feltNo").disabled=false;
+        $("blindAnsNote").textContent="気配を感じましたか？ 正直に答えてください。";
+      }
     }
   }else{
     /* ふつう: 式名 を 含む 詳細 を 出す (v0.5 継承) */
@@ -415,7 +545,10 @@ function enableOrientationListeners(){
     if(hd==null)return;
     gotAbsolute=true;
     sensorActive=true;
-    face=((hd%360)+360)%360;$("face").value=Math.round(face);draw();
+    face=((hd%360)+360)%360;$("face").value=Math.round(face);
+    /* v0.7: 仰角 も 更新 (= event beta/gamma + screen orientation から 計算) */
+    elev=getElevation(e);$("elevTxt").textContent=Math.round(elev)+"°";
+    draw();
     setMode(true);
   };
   const handleRel=(e)=>{
@@ -423,7 +556,9 @@ function enableOrientationListeners(){
     const hd=e.alpha!=null?((360-e.alpha)%360+360)%360:null;
     if(hd==null)return;
     sensorActive=true;
-    face=hd;$("face").value=Math.round(face);draw();
+    face=hd;$("face").value=Math.round(face);
+    elev=getElevation(e);$("elevTxt").textContent=Math.round(elev)+"°";
+    draw();
     setMode(true);
   };
   window.addEventListener("deviceorientationabsolute",handleAbs);
@@ -500,6 +635,83 @@ $("walkResumeBtn").onclick=()=>{
   draw();
 };
 
+/* === v0.7: カメラ 連動 (= 背面 カメラ のみ、 送信・保存・撮影 なし、 button 押下 時 のみ 起動) === */
+function resetCamIdle(){
+  clearTimeout(camIdleT);
+  if(camActive){
+    camIdleT=setTimeout(()=>{
+      if(camActive){
+        stopCamera();
+        $("sensorNote").textContent="一定時間 (90 秒) 操作が なかった ため、 カメラ を 切りました。 電池 と 発熱 を 抑える ため です。 もう 一度 使う とき は 「カメラ を 使う」 を 押して ください。";
+      }
+    },CAM_IDLE_MS);
+  }
+}
+async function startCamera(){
+  if(camActive)return;
+  try{
+    /* iOS を 含む 全 env で 背面 カメラ を 優先 要求。 拒否 or 無 で catch、 既定 の 指 で 回す 操作 に fall back */
+    camStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});
+    const v=$("camVideo");
+    v.srcObject=camStream;
+    /* 一部 iOS Safari で autoplay 不発 の 保険 として play() を 明示 呼出 */
+    try{await v.play();}catch(_){}
+    camActive=true;
+    $("radarbox").classList.add("cam-on");
+    document.body.classList.add("cam-on");
+    $("camMode").textContent="ON";
+    $("camMode").classList.add("sensor-on");
+    $("camBtn").style.display="none";
+    $("camStopBtn").style.display="";
+    /* targetElev を 現 cur の 高さ から 導出 (= 空 の 一点 の 仰角 を 固定) */
+    if(cur)targetElev=TARGET_ELEV[cur.h]||0;
+    /* 目隠し mode の 記録 停止 marker 表示 (CSS body.cam-on.mode-blind .blind-cam-pause で 可視 化) */
+    if(uiMode==="blind"){$("feltYes").disabled=$("feltNo").disabled=true;}
+    resetCamIdle();
+    draw();
+  }catch(e){
+    $("sensorNote").textContent="カメラ を 使え ません でした ("+(e.message||e.name||"許可 されず")+")。 レーダー を ドラッグ、 つまみ、 または 左右 の 矢印 キー で 向き を 変えて ください。";
+    stopCamera();  /* state を clean に 戻す */
+  }
+}
+function stopCamera(){
+  if(camStream){
+    try{camStream.getTracks().forEach(t=>t.stop());}catch(_){}
+    camStream=null;
+  }
+  camActive=false;
+  const v=$("camVideo");
+  if(v){try{v.srcObject=null;}catch(_){}}
+  $("radarbox").classList.remove("cam-on");
+  document.body.classList.remove("cam-on");
+  $("camMode").textContent="OFF";
+  $("camMode").classList.remove("sensor-on");
+  $("camBtn").style.display="";
+  $("camStopBtn").style.display="none";
+  clearTimeout(camIdleT);camIdleT=null;
+  /* 目隠し mode で 記録 停止 だった 場合、 気配 が 現れて いれば 答え buttons を 再 有効 化 */
+  if(uiMode==="blind"&&shown&&!blindAnswered){
+    $("feltYes").disabled=$("feltNo").disabled=false;
+  }
+  if($("camSky"))$("camSky").innerHTML="";
+  draw();
+}
+$("camBtn").onclick=startCamera;
+$("camStopBtn").onclick=()=>{
+  stopCamera();
+  $("sensorNote").textContent="カメラ を 切りました。 レーダー を ドラッグ、 つまみ、 または 左右 の 矢印 キー で 向き を 変えて ください。";
+};
+/* v0.7 追加 rule (1): ページ が 隠れた (= visibilitychange hidden) とき カメラ を 止める */
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="hidden"&&camActive){
+    stopCamera();
+  }
+});
+/* idle auto-stop の reset: pointer/keyboard の 入力 を 操作 とみなす (= 画面 内 操作 の 広 範囲 カバー) */
+["pointerdown","keydown","touchstart"].forEach(evn=>{
+  document.addEventListener(evn,()=>{if(camActive)resetCamIdle();},{passive:true,capture:true});
+});
+
 /* === ふつう mode: 式 選択 と 記録 (v0.5 継承) === */
 $("fsel").onchange=e=>{fi=+e.target.value;compute();};
 $("redraw").onclick=()=>{randSeed=Math.random();if(FORMULAS[fi].id==="rand")compute();};
@@ -527,6 +739,8 @@ function newBlindTrial(){
     cur={k,id:f.id,nm:f.nm,b:r.b,h:r.h,st:r.st,seed:r.seed||f.id};
   }
   cur.being=being("t"+Math.random());
+  targetElev=TARGET_ELEV[cur.h]||0;  /* v0.7: 目標 仰角 を 更新 */
+  if($("camSky"))$("camSky").innerHTML="";  /* 前 回 の 存在 icon を 空 に */
   $("tno").textContent=blindRecs.length+1;
   $("blindAnswer").classList.remove("on");
   /* 前 trial の 答え 開示 panel の 中身 を 明示 的 に clear (DOM に も 残さない)。
@@ -543,6 +757,12 @@ function newBlindTrial(){
 /* === 目隠し mode: 答え を 受け付ける === */
 function blindAnswer(y){
   if(blindAnswered||!shown)return;
+  /* v0.7 追加 rule (2): カメラ 表示中 は 目隠し mode の 記録 を 止める (= 実験 の 条件 が 変わる ため)。
+     「止まって いる こと」 は blind-cam-pause marker と button disabled で 画面 に 表示。 */
+  if(camActive){
+    $("blindAnsNote").textContent="カメラ 表示中 は 記録 を 止めて います。 カメラ を 切って から 答えて ください。";
+    return;
+  }
   blindAnswered=true;
   const n=new Date();
   const ts=n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0")+" "+String(n.getHours()).padStart(2,"0")+":"+String(n.getMinutes()).padStart(2,"0");
